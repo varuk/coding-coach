@@ -10,17 +10,18 @@ A phased plan to build the AI-powered coding interview coach from scratch using 
 ## Phase 0: Project scaffold
 **Goal:** Set up the repo, dependencies, and project structure so everything is wired before you write logic.
 **Time:** ~1 hour
+**Status:** ✅ COMPLETED
 
 ### Tasks
 
-- [ ] Create the repo and initialize git
+- [x] Create the repo and initialize git
   ```
   mkdir coding-coach && cd coding-coach && git init
   ```
-- [ ] Set up Python project with pyproject.toml
+- [x] Set up Python project with pyproject.toml
   - Dependencies: `anthropic`, `watchdog`, `rich`, `click`
   - Dev dependencies: `pytest`, `ruff`
-- [ ] Create the folder structure:
+- [x] Create the folder structure:
   ```
   src/
     coach/
@@ -48,9 +49,9 @@ A phased plan to build the AI-powered coding interview coach from scratch using 
       problems.json        # starter problem bank (5 problems)
   tests/
   ```
-- [ ] Create a minimal `cli.py` with click that prints "coding-coach v0.1"
-- [ ] Verify `pip install -e .` works and `coding-coach --help` runs
-- [ ] First commit: "scaffold: project structure and dependencies"
+- [x] Create a minimal `cli.py` with click that prints "coding-coach v0.1"
+- [x] Verify `pip install -e .` works and `coding-coach --help` runs
+- [x] First commit: "scaffold: project structure and dependencies"
 
 ### Claude Code prompt
 ```
@@ -61,39 +62,40 @@ a version string. I want to install it with pip install -e .
 ```
 
 ### Milestone
-✅ `coding-coach --help` works from terminal.
+✅ `coding-coach --help` works from terminal — **ACHIEVED**
 
 ---
 
 ## Phase 1: Data models + problem bank
 **Goal:** Define the core data structures and create a small bank of problems with test cases.
 **Time:** ~2 hours
+**Status:** ✅ COMPLETED
 
 ### Tasks
 
-- [ ] Define dataclasses in `models.py`:
+- [x] Define dataclasses in `models.py`:
   - `Problem` — id, title, description, difficulty, topic, starter_code, test_cases, time_limit_minutes, hints (list of 3 progressive hints)
   - `TestCase` — input, expected_output, is_hidden, description
   - `Session` — id, timestamp, problems_attempted, results, total_time
   - `ProblemResult` — problem_id, solved, time_taken, hints_used, attempts, complexity_analysis
   - `HintLevel` — enum: NUDGE, TECHNIQUE, PSEUDOCODE
-- [ ] Create `problems.json` with 5 hand-crafted problems:
+- [x] Create `problems.json` with 5 hand-crafted problems:
   1. Two Sum (Easy, Arrays)
   2. Reverse Linked List (Medium, Linked Lists)
   3. Valid Parentheses (Easy, Stacks)
   4. Max Depth of Binary Tree (Easy, Trees)
   5. Climbing Stairs (Easy, Dynamic Programming)
-- [ ] Each problem needs:
+- [x] Each problem needs:
   - Clear description with examples
   - Python starter code (function signature + ListNode/TreeNode class if needed)
   - 8–12 test cases (including edge cases: empty input, single element, large input)
   - 3 graduated hints (nudge → technique → pseudocode)
-- [ ] Write `bank.py`:
+- [x] Write `bank.py`:
   - `load_problems()` — reads problems.json
   - `select_problem(topic, difficulty, history)` — picks an appropriate problem
   - `get_topics()` — returns list of available topics
-- [ ] Write tests for problem loading and selection
-- [ ] Commit: "feat: data models and problem bank with 5 problems"
+- [x] Write tests for problem loading and selection
+- [x] Commit: "feat: data models and problem bank with 5 problems"
 
 ### Claude Code prompt
 ```
