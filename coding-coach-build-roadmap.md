@@ -1,0 +1,574 @@
+# Coding Coach — Build Roadmap
+
+A phased plan to build the AI-powered coding interview coach from scratch using Claude Code as your peer programmer.
+
+**Estimated total time:** 3–4 weeks (evenings/weekends)
+**Prerequisite:** Python 3.11+, an Anthropic API key, VS Code
+
+---
+
+## Phase 0: Project scaffold
+**Goal:** Set up the repo, dependencies, and project structure so everything is wired before you write logic.
+**Time:** ~1 hour
+
+### Tasks
+
+- [ ] Create the repo and initialize git
+  ```
+  mkdir coding-coach && cd coding-coach && git init
+  ```
+- [ ] Set up Python project with pyproject.toml
+  - Dependencies: `anthropic`, `watchdog`, `rich`, `click`
+  - Dev dependencies: `pytest`, `ruff`
+- [ ] Create the folder structure:
+  ```
+  src/
+    coach/
+      __init__.py
+      cli.py              # click CLI entry point
+      watcher.py           # file watcher (watchdog)
+      orchestrator.py      # main agent loop
+      models.py            # dataclasses: Problem, Session, HintLevel
+    hints/
+      __init__.py
+      engine.py            # hint generation sub-agent
+    verifier/
+      __init__.py
+      sandbox.py           # safe code execution
+      runner.py            # test case runner
+    complexity/
+      __init__.py
+      analyzer.py          # Big-O analysis sub-agent
+    analytics/
+      __init__.py
+      tracker.py           # session stats + weakness tracking
+    problems/
+      __init__.py
+      bank.py              # problem loading + selection
+      problems.json        # starter problem bank (5 problems)
+  tests/
+  ```
+- [ ] Create a minimal `cli.py` with click that prints "coding-coach v0.1"
+- [ ] Verify `pip install -e .` works and `coding-coach --help` runs
+- [ ] First commit: "scaffold: project structure and dependencies"
+
+### Claude Code prompt
+```
+Help me set up a Python project called "coding-coach" with pyproject.toml.
+It's a CLI tool using click. Dependencies: anthropic, watchdog, rich, click.
+Create the folder structure I described. Make the CLI entry point print
+a version string. I want to install it with pip install -e .
+```
+
+### Milestone
+✅ `coding-coach --help` works from terminal.
+
+---
+
+## Phase 1: Data models + problem bank
+**Goal:** Define the core data structures and create a small bank of problems with test cases.
+**Time:** ~2 hours
+
+### Tasks
+
+- [ ] Define dataclasses in `models.py`:
+  - `Problem` — id, title, description, difficulty, topic, starter_code, test_cases, time_limit_minutes, hints (list of 3 progressive hints)
+  - `TestCase` — input, expected_output, is_hidden, description
+  - `Session` — id, timestamp, problems_attempted, results, total_time
+  - `ProblemResult` — problem_id, solved, time_taken, hints_used, attempts, complexity_analysis
+  - `HintLevel` — enum: NUDGE, TECHNIQUE, PSEUDOCODE
+- [ ] Create `problems.json` with 5 hand-crafted problems:
+  1. Two Sum (Easy, Arrays)
+  2. Reverse Linked List (Medium, Linked Lists)
+  3. Valid Parentheses (Easy, Stacks)
+  4. Max Depth of Binary Tree (Easy, Trees)
+  5. Climbing Stairs (Easy, Dynamic Programming)
+- [ ] Each problem needs:
+  - Clear description with examples
+  - Python starter code (function signature + ListNode/TreeNode class if needed)
+  - 8–12 test cases (including edge cases: empty input, single element, large input)
+  - 3 graduated hints (nudge → technique → pseudocode)
+- [ ] Write `bank.py`:
+  - `load_problems()` — reads problems.json
+  - `select_problem(topic, difficulty, history)` — picks an appropriate problem
+  - `get_topics()` — returns list of available topics
+- [ ] Write tests for problem loading and selection
+- [ ] Commit: "feat: data models and problem bank with 5 problems"
+
+### Claude Code prompt
+```
+I'm building a coding interview coach. Help me define Python dataclasses
+for Problem, TestCase, Session, and ProblemResult in models.py.
+Then help me create a problems.json with 5 well-crafted problems
+(Two Sum, Reverse Linked List, Valid Parentheses, Max Depth Binary Tree,
+Climbing Stairs). Each needs a description, starter code, 10+ test cases,
+and 3 graduated hints (vague → specific → pseudocode).
+```
+
+### Milestone
+✅ You can load problems and pick one by topic from Python.
+
+---
+
+## Phase 2: File watcher + workspace manager
+**Goal:** The core mechanic — watch a file for saves and detect magic comments.
+**Time:** ~3 hours
+**Concepts learned:** File system events, watchdog library, diffing
+
+### Tasks
+
+- [ ] Write `workspace.py`:
+  - `create_workspace(problem)` — creates a temp session folder
+  - Generates `solution.py` with starter code + command comments at top
+  - Generates `COACH.md` with problem description formatted as markdown
+  - Returns the workspace path
+- [ ] Write `watcher.py` using `watchdog`:
+  - Watch `solution.py` for modifications
+  - On each save:
+    - Read the new file content
+    - Diff against the previous version (use `difflib`)
+    - Check for magic comments: `# :hint`, `# :submit`, `# :next`, `# :end`, `# :solution`
+    - If magic comment found → strip it from the file and trigger the action
+    - If no magic comment → pass the diff to the orchestrator
+  - Track time since last meaningful change (for auto-hint)
+- [ ] Write `coach_writer.py`:
+  - `update_coach_md(problem, hints, test_results, status)` — rewrites COACH.md
+  - Uses markdown formatting with emoji status indicators
+  - Preserves the problem description at top, appends new content below
+- [ ] Write `editor.py`:
+  - `open_editor(workspace_path, editor="code")` — opens VS Code with both files
+  - For VS Code: `code --goto solution.py COACH.md`
+- [ ] Integration test: create workspace → modify solution.py → verify watcher fires
+- [ ] Commit: "feat: file watcher, workspace manager, and editor launcher"
+
+### Claude Code prompt
+```
+Help me build a file watcher using Python's watchdog library.
+It should watch solution.py for changes. On each save, it should:
+1. Read the file and diff it against the last version
+2. Check for magic comments like # :hint or # :submit
+3. Strip magic comments from the file after detecting them
+4. Track idle time since last meaningful change
+Show me how to set this up as an async-friendly class.
+```
+
+### Milestone
+✅ You save solution.py → the watcher prints what changed and detects `# :hint`.
+
+---
+
+## Phase 3: Orchestrator — the brain
+**Goal:** The central agent loop that decides what to do on each save event.
+**Time:** ~3 hours
+**Concepts learned:** Agent loop pattern, state machines, LLM integration
+
+### Tasks
+
+- [ ] Define session states as an enum in `models.py`:
+  - `PRESENTING` → showing the problem
+  - `CODING` → user is working
+  - `HINTING` → delivering a hint
+  - `TESTING` → running test cases
+  - `REVIEWING` → showing results
+  - `COMPLETE` → problem solved, waiting for next/end
+- [ ] Write `orchestrator.py`:
+  - `Orchestrator` class holds:
+    - Current session state
+    - Current problem
+    - User's code history (list of snapshots)
+    - Hints delivered so far
+    - Timer info
+  - Main method: `on_file_change(new_code, diff, magic_command)`
+    - State machine logic:
+      - If magic command is `:hint` → transition to HINTING, call hint engine
+      - If magic command is `:submit` → transition to TESTING, call verifier
+      - If magic command is `:next` → load next problem, reset state
+      - If magic command is `:end` → generate report, stop watcher
+      - If magic command is `:solution` → reveal solution
+      - If no command + idle > threshold → auto-hint (level 1)
+      - If no command + code changed → stay in CODING, log progress
+  - After each decision → call `coach_writer.update_coach_md()`
+- [ ] Write the progress analyzer (simple, no LLM yet):
+  - Compare current code against starter code
+  - Count meaningful lines added
+  - Detect if user is going in circles (same code pattern repeated)
+- [ ] Wire up: CLI `start` command → create workspace → open editor → start watcher → orchestrator handles events
+- [ ] Manual test: full loop from `coding-coach start` to editing and seeing COACH.md update
+- [ ] Commit: "feat: orchestrator with state machine and CLI integration"
+
+### Claude Code prompt
+```
+I need to build the orchestrator for my coding coach. It's a state machine
+with states: PRESENTING, CODING, HINTING, TESTING, REVIEWING, COMPLETE.
+On each file save, it receives the new code, a diff, and any magic command.
+It decides what to do based on the current state and input.
+Help me implement this as a Python class with an on_file_change method.
+```
+
+### Milestone
+✅ `coding-coach start` → VS Code opens → you type `# :hint` + save → COACH.md updates with a placeholder hint.
+
+---
+
+## Phase 4: Hint engine — Socratic sub-agent
+**Goal:** The hint agent that guides without revealing answers.
+**Time:** ~3 hours
+**Concepts learned:** Sub-agent design, prompt engineering, constraint-based agents
+
+### Tasks
+
+- [ ] Write `hints/engine.py`:
+  - `HintEngine` class wraps the Anthropic SDK
+  - System prompt (critical — this is the hardest prompt in the project):
+    ```
+    You are a coding interview coach. Your job is to guide the student
+    toward the solution WITHOUT ever revealing the answer.
+
+    RULES:
+    - NEVER write code, pseudocode (unless level 3), or the solution
+    - Ask Socratic questions that lead to insight
+    - Reference what the student has already written
+    - Be encouraging but honest
+
+    HINT LEVELS:
+    - Level 1 (NUDGE): Vague directional hint. "What data structure
+      would let you look up values in O(1)?"
+    - Level 2 (TECHNIQUE): Name the technique. "This is a classic
+      two-pointer problem. Where would you place them?"
+    - Level 3 (PSEUDOCODE): High-level steps without code.
+      "1. Initialize two pointers at start and end
+       2. While they haven't crossed..."
+    ```
+  - Method: `generate_hint(problem, current_code, hint_level, previous_hints)`
+  - Returns: a markdown-formatted hint string
+- [ ] Implement graduated hint escalation:
+  - First hint request → Level 1
+  - Second → Level 2
+  - Third → Level 3
+  - Auto-hints (from idle timer) always start at Level 1
+- [ ] Add hint tracking to orchestrator:
+  - Count hints per problem
+  - Don't exceed 3 hints per problem
+  - After 3 hints, suggest `:solution` instead
+- [ ] Test hint quality manually with 3 different problems
+- [ ] Create Claude Code sub-agent file `.claude/agents/hint-coach.md`:
+  ```yaml
+  ---
+  name: hint-coach
+  description: Reviews and improves Socratic hint prompts.
+    Use when working on hint generation quality.
+  tools: Read, Grep, Glob
+  ---
+  You are an expert at Socratic teaching methods...
+  ```
+- [ ] Commit: "feat: Socratic hint engine with 3-level escalation"
+
+### Claude Code prompt
+```
+I'm building the hint engine for my coding coach. The critical constraint:
+it must NEVER reveal the answer. It gives Socratic hints at 3 levels
+(nudge → technique → pseudocode). Help me write the system prompt and
+the generate_hint method that takes the problem, current code, hint level,
+and previous hints. Use the Anthropic Python SDK.
+```
+
+### Milestone
+✅ You're stuck on a problem → `# :hint` → you get a genuinely helpful Socratic hint that doesn't spoil the answer.
+
+---
+
+## Phase 5: Code verifier — sandboxed execution
+**Goal:** Safely run user code against test cases in a subprocess.
+**Time:** ~3 hours
+**Concepts learned:** Sandboxed execution, subprocess management, security
+
+### Tasks
+
+- [ ] Write `verifier/sandbox.py`:
+  - `execute_code(code_string, test_input, timeout=5)`:
+    - Write code to a temp file
+    - Run via `subprocess.run()` with:
+      - `timeout` (kill after 5 seconds)
+      - `capture_output=True`
+      - Resource limits if on Linux (memory cap via `resource` module)
+    - Return: stdout, stderr, exit_code, duration_ms
+  - Security considerations:
+    - Never run with shell=True
+    - Temp file in isolated directory
+    - No network access (not critical for MVP but note it)
+- [ ] Write `verifier/runner.py`:
+  - `run_tests(user_code, problem)`:
+    - For each test case in the problem:
+      - Build a test script that imports the user's function and runs it
+      - Call sandbox.execute_code with the test script
+      - Compare actual output to expected output
+    - Return: `TestResults` (list of pass/fail per test, overall stats)
+  - Handle common errors gracefully:
+    - SyntaxError → "Your code has a syntax error on line X"
+    - TimeoutError → "Your solution timed out (>5s). Consider a more efficient approach."
+    - RuntimeError → "Runtime error: [message]"
+- [ ] Wire verifier into orchestrator:
+  - On `:submit` → call `run_tests()` → write results to COACH.md
+  - If all tests pass → transition to REVIEWING
+  - If some fail → show which failed (but don't show expected output for hidden tests)
+  - If syntax error → show error but stay in CODING state
+- [ ] Write tests: verify sandbox timeout works, syntax errors caught, correct output comparison
+- [ ] Commit: "feat: sandboxed code verifier with test runner"
+
+### Claude Code prompt
+```
+Help me build a safe code execution sandbox in Python. It should:
+1. Take a code string and test input
+2. Write to a temp file and run via subprocess with a 5s timeout
+3. Capture stdout, stderr, and duration
+4. Handle SyntaxError, TimeoutError, and RuntimeError gracefully
+Then build a test runner that runs the user's function against
+a list of test cases and returns pass/fail results.
+```
+
+### Milestone
+✅ You write a correct solution → `# :submit` → "12/12 tests passed". You write a buggy one → it shows which tests failed.
+
+---
+
+## Phase 6: Complexity analyzer — Big-O sub-agent
+**Goal:** An LLM-powered agent that analyzes time and space complexity.
+**Time:** ~2 hours
+**Concepts learned:** Code analysis prompting, structured output from LLMs
+
+### Tasks
+
+- [ ] Write `complexity/analyzer.py`:
+  - `ComplexityAnalyzer` class wraps Anthropic SDK
+  - System prompt:
+    ```
+    Analyze the time and space complexity of the given Python code.
+    Respond in JSON:
+    {
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "explanation": "The while loop iterates through each node once...",
+      "is_optimal": true,
+      "optimal_time": "O(n)",
+      "optimal_space": "O(1)",
+      "improvement_hint": null
+    }
+    ```
+  - Method: `analyze(code, problem_context)` → returns parsed JSON
+- [ ] Wire into orchestrator:
+  - After tests pass → call complexity analyzer
+  - Include results in COACH.md review section
+  - If not optimal → add a "Can you do better?" prompt with a hint about the optimal approach
+- [ ] Create Claude Code sub-agent `.claude/agents/complexity-reviewer.md`
+- [ ] Test with known solutions (verify it correctly identifies O(n), O(n²), O(n log n), etc.)
+- [ ] Commit: "feat: complexity analyzer sub-agent"
+
+### Claude Code prompt
+```
+Build a complexity analyzer that uses Claude to analyze Python code's
+time and space complexity. It should return structured JSON with the
+complexity, explanation, whether it's optimal, and an improvement hint
+if it's not. Use the Anthropic SDK with structured JSON output.
+```
+
+### Milestone
+✅ After solving a problem, you see "O(n) time, O(1) space — optimal!" or "O(n²) — can you do better?"
+
+---
+
+## Phase 7: Analytics + adaptive difficulty
+**Goal:** Track performance across sessions and adapt problem selection.
+**Time:** ~3 hours
+**Concepts learned:** Persistent state, SQLite, recommendation algorithms
+
+### Tasks
+
+- [ ] Set up SQLite database (`~/.coding-coach/history.db`):
+  - Table: `sessions` — id, timestamp, duration, problems_attempted, problems_solved
+  - Table: `attempts` — id, session_id, problem_id, solved, time_seconds, hints_used, complexity_result
+  - Table: `topics` — topic_name, total_attempted, total_solved, avg_time, avg_hints
+- [ ] Write `analytics/tracker.py`:
+  - `record_attempt(problem_result)` — saves to DB after each problem
+  - `get_topic_stats()` — returns solve rate per topic
+  - `get_weakness()` — identifies weakest topic (lowest solve rate)
+  - `get_patterns()` — LLM-powered pattern analysis:
+    - Send last 10 attempts to Claude
+    - Ask: "What patterns do you see in this student's performance?"
+    - Return insight string
+  - `recommend_problems(n=3)` — returns next problems to practice
+    - Prioritize: failed problems for retry > weak topics > unseen problems
+    - Adaptive difficulty: if solve rate > 80% in a topic → bump difficulty
+- [ ] Write `analytics/reporter.py`:
+  - `generate_session_report(session)` — formats the end-of-session report
+  - `generate_lifetime_report()` — full progress report across all sessions
+  - Uses Rich for colorful terminal output
+- [ ] Wire into orchestrator:
+  - On session start → load history, show stats, recommend topic
+  - After each problem → record attempt
+  - On session end → generate and display report
+- [ ] Add `coding-coach report` CLI command to view lifetime stats anytime
+- [ ] Commit: "feat: analytics tracking, adaptive difficulty, and reports"
+
+### Claude Code prompt
+```
+Help me set up a SQLite database for tracking coding practice sessions.
+I need tables for sessions, attempts, and topic stats. Then build
+a tracker class that records attempts, calculates weakness areas,
+and recommends next problems based on performance history.
+Include adaptive difficulty — if someone is crushing easy problems,
+start giving them medium ones.
+```
+
+### Milestone
+✅ After 3 sessions, the coach accurately identifies your weak areas and recommends targeted problems.
+
+---
+
+## Phase 8: CLI polish + terminal UX
+**Goal:** Make the terminal experience beautiful and professional.
+**Time:** ~2 hours
+**Concepts learned:** Rich library, CLI design, user experience
+
+### Tasks
+
+- [ ] Polish CLI commands with Rich:
+  - `coding-coach start` — animated spinner while selecting problem, colored output
+  - `coding-coach report` — Rich table showing topic stats with progress bars
+  - `coding-coach topics` — list available topics with problem counts
+  - `coding-coach history` — last 10 sessions in a table
+- [ ] Add Rich formatting to session report:
+  - Color-coded pass/fail
+  - Progress bars for topic mastery
+  - Highlighted patterns and recommendations
+- [ ] Add proper error handling:
+  - Missing API key → helpful error message with setup instructions
+  - No problems for selected topic → suggest another topic
+  - File watcher crashes → graceful recovery
+- [ ] Add `--language` flag to CLI for multi-language support (Python first, JS later)
+- [ ] Add `--timer` flag to customize time limit
+- [ ] Commit: "feat: polished CLI with Rich formatting"
+
+### Milestone
+✅ The terminal output looks professional — colored, formatted, with progress bars.
+
+---
+
+## Phase 9: Expand problem bank
+**Goal:** Go from 5 problems to 50+ with AI-generated problems as a bonus feature.
+**Time:** ~3 hours
+
+### Tasks
+
+- [ ] Add 45 more problems manually (9 per topic):
+  - Arrays & Strings: 10 problems (easy → hard)
+  - Linked Lists: 8 problems
+  - Trees & Graphs: 10 problems
+  - Dynamic Programming: 9 problems
+  - Stacks & Queues: 6 problems
+  - Sorting & Searching: 7 problems
+- [ ] For each problem: description, starter code, 10+ test cases, 3 hints
+- [ ] BONUS — AI problem generator (`problems/generator.py`):
+  - `generate_problem(topic, difficulty)` → uses Claude to create a new problem
+  - Validates: generated test cases actually work, starter code compiles
+  - Stores generated problems in a separate `generated_problems.json`
+- [ ] Create Claude Code skill `.claude/skills/problem-design/SKILL.md`:
+  ```
+  When creating coding problems, ensure:
+  - Clear problem statement with 2 examples
+  - Edge cases in test suite (empty, single, max size)
+  - 3 graduated hints following Socratic method
+  - Starter code with type hints
+  ```
+- [ ] Commit: "feat: expanded problem bank (50+ problems) and AI generator"
+
+### Milestone
+✅ 50+ problems across 6 topics, with an AI generator for infinite practice.
+
+---
+
+## Phase 10: Testing + documentation + ship
+**Goal:** Production-quality tests, README, and publish to GitHub.
+**Time:** ~4 hours
+
+### Tasks
+
+- [ ] Write tests:
+  - Unit tests: models, problem bank, sandbox, hint engine, complexity analyzer
+  - Integration tests: full session flow (start → code → hint → submit → report)
+  - Test hint quality: verify hints don't contain the solution (automated check)
+  - Test sandbox safety: verify timeouts work, memory limits enforced
+- [ ] Write README.md:
+  - Eye-catching header with demo GIF
+  - Quick install instructions
+  - Usage walkthrough with screenshots
+  - Architecture section explaining agents and how they interact
+  - "How it works" section (file watcher + magic comments + COACH.md)
+  - Contributing guide
+- [ ] Record a demo GIF/video:
+  - Show a full session: start → code → get hint → solve → see report
+  - Use `asciinema` or screen recording
+- [ ] Set up GitHub Actions CI:
+  - Run tests on push
+  - Lint with ruff
+  - Type check with mypy (optional)
+- [ ] Add LICENSE (MIT)
+- [ ] Publish to GitHub
+- [ ] OPTIONAL: publish to PyPI so anyone can `pip install coding-coach`
+- [ ] Commit: "docs: README, CI, and v1.0 release"
+
+### Milestone
+✅ GitHub repo is live with a polished README, passing CI, and demo GIF.
+
+---
+
+## Phase summary
+
+| Phase | What you build | Agent concept learned | Time |
+|-------|---------------|----------------------|------|
+| 0 | Project scaffold | — | 1h |
+| 1 | Data models + problems | — | 2h |
+| 2 | File watcher + workspace | File system events | 3h |
+| 3 | Orchestrator | Agent loop, state machine | 3h |
+| 4 | Hint engine | Sub-agent constraints, prompt eng | 3h |
+| 5 | Code verifier | Sandboxed execution | 3h |
+| 6 | Complexity analyzer | Structured LLM output | 2h |
+| 7 | Analytics + adaptive | Persistent state, recommendations | 3h |
+| 8 | CLI polish | Developer UX | 2h |
+| 9 | Problem bank expansion | AI-powered generation, skills | 3h |
+| 10 | Testing + docs + ship | CI/CD, documentation | 4h |
+| **Total** | | | **~29h** |
+
+---
+
+## Claude Code sub-agents to create along the way
+
+```
+.claude/agents/hint-coach.md        # Reviews hint quality (Phase 4)
+.claude/agents/complexity-reviewer.md  # Reviews complexity analysis (Phase 6)
+.claude/agents/test-writer.md       # Helps write test cases (Phase 10)
+```
+
+## Claude Code skills to create
+
+```
+.claude/skills/problem-design/SKILL.md   # How to design good problems (Phase 9)
+.claude/skills/debugging/SKILL.md        # How to debug the agent (Phase 3)
+```
+
+---
+
+## Interview talking points
+
+After building this, you can speak to:
+
+1. **Agent architecture**: "I built a state machine orchestrator that coordinates 4 specialized sub-agents — each with different constraints and responsibilities."
+
+2. **Prompt engineering**: "The hardest part was the hint agent's system prompt. It knows the solution but is constrained to never reveal it — only ask Socratic questions. I iterated on this prompt extensively."
+
+3. **Safety**: "I run untrusted user code in a sandboxed subprocess with timeouts and memory limits. I considered attack vectors like infinite loops and memory bombs."
+
+4. **Adaptive systems**: "The analytics agent tracks performance across sessions and adjusts problem difficulty. It identifies weakness patterns using an LLM and generates targeted practice plans."
+
+5. **Developer experience**: "I designed the UX so everything happens inside the user's IDE. The magic comment system means zero context-switching — hints appear in a markdown preview pane while you code."
+
+6. **Trade-offs**: "I chose the file-watcher approach over a VS Code extension because it's editor-agnostic and much simpler to maintain, even though an extension would allow richer integration."
