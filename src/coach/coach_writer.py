@@ -1,0 +1,68 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from src.coach.models import Problem
+from src.coach.workspace import COACH_MD_FILENAME
+
+STATUS_ICONS: dict[str, str] = {
+    "PRESENTING": "📋",
+    "CODING": "⌨️",
+    "HINTING": "💡",
+    "TESTING": "🧪",
+    "REVIEWING": "📊",
+    "COMPLETE": "✅",
+}
+
+_SECTION_SEPARATOR: str = "\n---\n\n"
+
+
+def _format_problem_section(problem: Problem) -> str:
+    difficulty_badge = f"`{problem.difficulty.upper()}`"
+    time_badge = f"`{problem.time_limit_minutes} min`"
+    return (
+        f"# {problem.title}\n\n"
+        f"**Difficulty:** {difficulty_badge}  **Topic:** `{problem.topic}`  "
+        f"**Time Limit:** {time_badge}\n\n"
+        "---\n\n"
+        "## Problem\n\n"
+        f"{problem.description}\n"
+    )
+
+
+def _format_hints_section(hints: list[str]) -> str:
+    if not hints:
+        return "## Hints\n\n*No hints used yet.*\n"
+    lines = ["## Hints\n"]
+    for index, hint_text in enumerate(hints, start=1):
+        lines.append(f"### Hint {index}\n\n> {hint_text}\n")
+    return "\n".join(lines)
+
+
+def _format_results_section(test_results: str | None) -> str:
+    if test_results is None:
+        return "## Test Results\n\n*No submission yet. Add `# :submit` and save to run tests.*\n"
+    return f"## Test Results\n\n{test_results}\n"
+
+
+def _format_status_section(status: str) -> str:
+    icon = STATUS_ICONS.get(status, "❓")
+    return f"## Status\n\n{icon} **{status}**\n"
+
+
+def update_coach_md(
+    workspace_path: Path,
+    problem: Problem,
+    hints: list[str],
+    test_results: str | None,
+    status: str,
+) -> None:
+    sections = [
+        _format_problem_section(problem),
+        _format_hints_section(hints),
+        _format_results_section(test_results),
+        _format_status_section(status),
+    ]
+    content = _SECTION_SEPARATOR.join(sections)
+    coach_md_path = workspace_path / COACH_MD_FILENAME
+    coach_md_path.write_text(content, encoding="utf-8")
