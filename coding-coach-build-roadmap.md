@@ -116,15 +116,16 @@ and 3 graduated hints (vague → specific → pseudocode).
 **Goal:** The core mechanic — watch a file for saves and detect magic comments.
 **Time:** ~3 hours
 **Concepts learned:** File system events, watchdog library, diffing
+**Status:** ✅ COMPLETED
 
 ### Tasks
 
-- [ ] Write `workspace.py`:
+- [x] Write `workspace.py`:
   - `create_workspace(problem)` — creates a temp session folder
   - Generates `solution.py` with starter code + command comments at top
   - Generates `COACH.md` with problem description formatted as markdown
   - Returns the workspace path
-- [ ] Write `watcher.py` using `watchdog`:
+- [x] Write `watcher.py` using `watchdog`:
   - Watch `solution.py` for modifications
   - On each save:
     - Read the new file content
@@ -133,15 +134,15 @@ and 3 graduated hints (vague → specific → pseudocode).
     - If magic comment found → strip it from the file and trigger the action
     - If no magic comment → pass the diff to the orchestrator
   - Track time since last meaningful change (for auto-hint)
-- [ ] Write `coach_writer.py`:
-  - `update_coach_md(problem, hints, test_results, status)` — rewrites COACH.md
+- [x] Write `coach_writer.py`:
+  - `update_coach_md(workspace_path, problem, hints, test_results, status)` — rewrites COACH.md
   - Uses markdown formatting with emoji status indicators
-  - Preserves the problem description at top, appends new content below
-- [ ] Write `editor.py`:
+  - Problem description at top, hints/results/status sections below
+- [x] Write `editor.py`:
   - `open_editor(workspace_path, editor="code")` — opens VS Code with both files
-  - For VS Code: `code --goto solution.py COACH.md`
-- [ ] Integration test: create workspace → modify solution.py → verify watcher fires
-- [ ] Commit: "feat: file watcher, workspace manager, and editor launcher"
+  - Non-blocking via `subprocess.Popen`
+- [x] Integration test: create workspace → modify solution.py → verify watcher fires
+- [x] Commit: "feat: file watcher, workspace manager, and editor launcher"
 
 ### Claude Code prompt
 ```
