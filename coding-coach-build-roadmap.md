@@ -160,44 +160,70 @@ Show me how to set this up as an async-friendly class.
 
 ---
 
+## Token Efficiency Constraints (applies to all phases)
+
+> These rules are non-negotiable for every phase that touches the Anthropic SDK.
+> Violating them makes the tool unaffordable for students.
+
+1. **Pre-baked hints are the default; LLM hints are last resort.**
+   Use the 3 hints already in `problems.json` for the first three `:hint` requests.
+   Only call the LLM if all 3 pre-baked hints are exhausted AND the student explicitly
+   types `:hint` again. Cap LLM-generated hints at 2 per problem max.
+
+2. **All LLM calls must use prompt caching.**
+   Structure every API call as: `[system prompt + problem context]` (cacheable prefix) |
+   `[current code snapshot]` (dynamic suffix). Use `cache_control: {"type": "ephemeral"}`
+   on the cacheable block. The hint engine and complexity analyzer must both follow this pattern.
+
+3. **Complexity analysis runs once, on first successful solve only.**
+   Do not call the complexity analyzer on failed attempts, retries, or any `:submit` that
+   doesn't result in all tests passing. Cache the result in the session — never re-analyze
+   code the student already solved.
+
+---
+
 ## Phase 3: Orchestrator — the brain
 **Goal:** The central agent loop that decides what to do on each save event.
 **Time:** ~3 hours
-**Concepts learned:** Agent loop pattern, state machines, LLM integration
+**Concepts learned:** Agent loop pattern, state machines, token-efficient LLM integration
+**Status:** ✅ COMPLETED
 
 ### Tasks
 
-- [ ] Define session states as an enum in `models.py`:
+- [x] Define session states as an enum in `models.py`:
   - `PRESENTING` → showing the problem
   - `CODING` → user is working
   - `HINTING` → delivering a hint
   - `TESTING` → running test cases
   - `REVIEWING` → showing results
   - `COMPLETE` → problem solved, waiting for next/end
-- [ ] Write `orchestrator.py`:
+- [x] Write `orchestrator.py`:
   - `Orchestrator` class holds:
     - Current session state
     - Current problem
-    - User's code history (list of snapshots)
-    - Hints delivered so far
+    - Current code snapshot (single string — not a history list)
+    - Diff from starter code (computed fresh each save, not accumulated)
+    - Hints delivered so far (count + which levels)
     - Timer info
+    - Complexity result cache (set once on first solve, never overwritten)
   - Main method: `on_file_change(new_code, diff, magic_command)`
     - State machine logic:
-      - If magic command is `:hint` → transition to HINTING, call hint engine
+      - If magic command is `:hint` → transition to HINTING, use pre-baked hint by index;
+        only call LLM hint engine if pre-baked hints exhausted (see token efficiency rule #1)
       - If magic command is `:submit` → transition to TESTING, call verifier
       - If magic command is `:next` → load next problem, reset state
       - If magic command is `:end` → generate report, stop watcher
       - If magic command is `:solution` → reveal solution
-      - If no command + idle > threshold → auto-hint (level 1)
+      - **NO auto-hint on idle** — hints are explicit only (removes silent token burn)
       - If no command + code changed → stay in CODING, log progress
   - After each decision → call `coach_writer.update_coach_md()`
-- [ ] Write the progress analyzer (simple, no LLM yet):
-  - Compare current code against starter code
+- [x] Write the progress analyzer (simple, no LLM yet):
+  - Compare current code against starter code (diff only, no history accumulation)
   - Count meaningful lines added
   - Detect if user is going in circles (same code pattern repeated)
-- [ ] Wire up: CLI `start` command → create workspace → open editor → start watcher → orchestrator handles events
-- [ ] Manual test: full loop from `coding-coach start` to editing and seeing COACH.md update
-- [ ] Commit: "feat: orchestrator with state machine and CLI integration"
+- [x] Wire up: CLI `start` command → create workspace → open editor → start watcher → orchestrator handles events
+- [x] Manual test: full loop from `coding-coach start` to editing and seeing COACH.md update
+- [x] Commit: "feat: orchestrator with state machine and CLI integration"
 
 ### Claude Code prompt
 ```
@@ -205,6 +231,8 @@ I need to build the orchestrator for my coding coach. It's a state machine
 with states: PRESENTING, CODING, HINTING, TESTING, REVIEWING, COMPLETE.
 On each file save, it receives the new code, a diff, and any magic command.
 It decides what to do based on the current state and input.
+Key constraint: hints come from pre-baked data first; the LLM is only called
+after all 3 pre-baked hints are exhausted. No auto-hints on idle — explicit only.
 Help me implement this as a Python class with an on_file_change method.
 ```
 
@@ -220,8 +248,34 @@ Help me implement this as a Python class with an on_file_change method.
 
 ### Tasks
 
+- [x] Hint resolution order in orchestrator (done in Phase 3):
+  - `:hint` #1 → return `problem.hints[0]` (pre-baked NUDGE)
+  - `:hint` #2 → return `problem.hints[1]` (pre-baked TECHNIQUE)
+  - `:hint` #3 → return `problem.hints[2]` (pre-baked PSEUDOCODE)
+  - `:hint` #4 → LLM stub (first LLM call — wired in this phase)
+  - `:hint` #5 → LLM stub (second and final LLM call — wired in this phase)
+  - `:hint` #6+ → "Max hints reached. Type `# :solution` to reveal the answer."
+  - **Cap is 5 total hints per problem** (3 pre-baked + 2 LLM); roadmap section
+    that said "don't exceed 3" was wrong and has been removed.
+- [x] Hint tracking in orchestrator (done in Phase 3):
+  - `MAX_PREBAKED_HINTS = 3`, `MAX_LLM_HINTS = 2`, `MAX_TOTAL_HINTS = 5`
+  - Escalation ladder and max-reached message already implemented.
+- [ ] Make `_deliver_hint` async in orchestrator before wiring hint engine:
+  - Change `def _deliver_hint(self)` → `async def _deliver_hint(self)`
+  - Change `self._deliver_hint()` in `_handle_command` → `await self._deliver_hint()`
+  - Required because `HintEngine.generate_hint` is an async SDK call; without this
+    the coroutine is silently dropped and the LLM is never called.
 - [ ] Write `hints/engine.py`:
   - `HintEngine` class wraps the Anthropic SDK
+  - **Validate `ANTHROPIC_API_KEY` at `__init__`** — raise `RuntimeError` with a clear
+    setup message if missing; do not wait until the 4th hint to crash.
+  - **Token efficiency**: called only after all 3 pre-baked hints exhausted.
+    Orchestrator resolves pre-baked hints directly without touching this class.
+  - **Model**: use `claude-haiku-4-5-20251001` (narrow task, no need for Sonnet)
+  - **Prompt caching**: structure the API call as two blocks:
+    - Block 1 (cacheable): system prompt + problem description + starter code
+      → `cache_control: {"type": "ephemeral"}`
+    - Block 2 (dynamic): current code snapshot + hint level (no cache header)
   - System prompt (critical — this is the hardest prompt in the project):
     ```
     You are a coding interview coach. Your job is to guide the student
@@ -242,18 +296,24 @@ Help me implement this as a Python class with an on_file_change method.
       "1. Initialize two pointers at start and end
        2. While they haven't crossed..."
     ```
-  - Method: `generate_hint(problem, current_code, hint_level, previous_hints)`
+  - **LLM hints (4th and 5th) always use `HintLevel.PSEUDOCODE`** — the student has
+    exhausted all pre-baked hints and needs maximum specificity. The LLM is told to
+    be more granular than the pre-baked pseudocode but still no runnable code.
+  - Method: `async def generate_hint(problem, current_code, hint_level) -> str`
+    — no `previous_hints` param; token efficiency, pre-baked hints cover prior context
+  - **Error handling**: catch `anthropic.APIError`, `anthropic.APITimeoutError`, and
+    `anthropic.AuthenticationError` — return a safe fallback string instead of crashing:
+    `"Hint unavailable right now. Try again or use # :solution."`
   - Returns: a markdown-formatted hint string
-- [ ] Implement graduated hint escalation:
-  - First hint request → Level 1
-  - Second → Level 2
-  - Third → Level 3
-  - Auto-hints (from idle timer) always start at Level 1
-- [ ] Add hint tracking to orchestrator:
-  - Count hints per problem
-  - Don't exceed 3 hints per problem
-  - After 3 hints, suggest `:solution` instead
-- [ ] Test hint quality manually with 3 different problems
+- [ ] Wire `HintEngine` into orchestrator:
+  - Replace LLM stubs in `_deliver_hint` with real `await self._hint_engine.generate_hint(...)`
+  - Pass `HintLevel.PSEUDOCODE` for both the 4th and 5th hint calls
+- [ ] Write mock-based unit tests for `HintEngine`:
+  - Mock `anthropic.AsyncAnthropic` client — verify correct model is used
+  - Verify Block 1 has `cache_control: {"type": "ephemeral"}` and Block 2 does not
+  - Verify `previous_hints` is never sent in any API call
+  - Automated solution-leak check: assert hint response does not contain the function
+    body from `problem.starter_code` or known solution keywords
 - [ ] Create Claude Code sub-agent file `.claude/agents/hint-coach.md`:
   ```yaml
   ---
@@ -264,19 +324,22 @@ Help me implement this as a Python class with an on_file_change method.
   ---
   You are an expert at Socratic teaching methods...
   ```
-- [ ] Commit: "feat: Socratic hint engine with 3-level escalation"
+- [ ] Commit: "feat: Socratic hint engine with 5-level escalation"
 
 ### Claude Code prompt
 ```
 I'm building the hint engine for my coding coach. The critical constraint:
-it must NEVER reveal the answer. It gives Socratic hints at 3 levels
-(nudge → technique → pseudocode). Help me write the system prompt and
-the generate_hint method that takes the problem, current code, hint level,
-and previous hints. Use the Anthropic Python SDK.
+it must NEVER reveal the answer. It gives Socratic hints — 3 pre-baked
+(already resolved by the orchestrator) then up to 2 LLM-generated ones.
+Help me write the async generate_hint method that takes the problem,
+current code, and hint level (always PSEUDOCODE for LLM hints). Use the
+Anthropic Python SDK with prompt caching: system prompt + problem context
+as a cacheable block, current code as the dynamic block. Handle API errors
+with a safe fallback string.
 ```
 
 ### Milestone
-✅ You're stuck on a problem → `# :hint` → you get a genuinely helpful Socratic hint that doesn't spoil the answer.
+✅ You're stuck on a problem → `# :hint` four times → first 3 are instant pre-baked, 4th calls Claude and returns a genuinely helpful Socratic hint that doesn't spoil the answer.
 
 ---
 
@@ -343,6 +406,13 @@ a list of test cases and returns pass/fail results.
 
 - [ ] Write `complexity/analyzer.py`:
   - `ComplexityAnalyzer` class wraps Anthropic SDK
+  - **Token efficiency**: only called on first successful solve. Orchestrator passes a
+    `complexity_solved` flag; once set, this analyzer is never called again for that problem.
+  - **Model**: use `claude-haiku-4-5-20251001` (structured JSON output, narrow task)
+  - **Prompt caching**: structure the API call as two blocks:
+    - Block 1 (cacheable): system prompt + problem description + optimal complexity reference
+      → `cache_control: {"type": "ephemeral"}`
+    - Block 2 (dynamic): the user's code to analyze
   - System prompt:
     ```
     Analyze the time and space complexity of the given Python code.
@@ -359,7 +429,8 @@ a list of test cases and returns pass/fail results.
     ```
   - Method: `analyze(code, problem_context)` → returns parsed JSON
 - [ ] Wire into orchestrator:
-  - After tests pass → call complexity analyzer
+  - After ALL tests pass on first solve → call complexity analyzer, cache result
+  - On subsequent solves (re-runs after `:next` or retry) → use cached result, no API call
   - Include results in COACH.md review section
   - If not optimal → add a "Can you do better?" prompt with a hint about the optimal approach
 - [ ] Create Claude Code sub-agent `.claude/agents/complexity-reviewer.md`
@@ -394,10 +465,14 @@ if it's not. Use the Anthropic SDK with structured JSON output.
   - `record_attempt(problem_result)` — saves to DB after each problem
   - `get_topic_stats()` — returns solve rate per topic
   - `get_weakness()` — identifies weakest topic (lowest solve rate)
-  - `get_patterns()` — LLM-powered pattern analysis:
-    - Send last 10 attempts to Claude
-    - Ask: "What patterns do you see in this student's performance?"
-    - Return insight string
+  - `get_patterns()` — pure Python pattern analysis (NO LLM):
+    - Compute: solve rate per topic, avg hints used per topic, avg time per difficulty
+    - Identify weakest topic (lowest solve rate) and most-hinted topic
+    - Return a structured dict — not an LLM string
+  - `generate_study_plan(stats)` — ONE LLM call (Sonnet) at session end only:
+    - Input: aggregated stats dict from get_patterns()
+    - Ask Claude to generate a personalized practice plan based on the numbers
+    - This is the only analytics LLM call; never call LLM per-attempt or per-event
   - `recommend_problems(n=3)` — returns next problems to practice
     - Prioritize: failed problems for retry > weak topics > unseen problems
     - Adaptive difficulty: if solve rate > 80% in a topic → bump difficulty
