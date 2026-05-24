@@ -260,12 +260,12 @@ Help me implement this as a Python class with an on_file_change method.
 - [x] Hint tracking in orchestrator (done in Phase 3):
   - `MAX_PREBAKED_HINTS = 3`, `MAX_LLM_HINTS = 2`, `MAX_TOTAL_HINTS = 5`
   - Escalation ladder and max-reached message already implemented.
-- [ ] Make `_deliver_hint` async in orchestrator before wiring hint engine:
+- [x] Make `_deliver_hint` async in orchestrator before wiring hint engine:
   - Change `def _deliver_hint(self)` → `async def _deliver_hint(self)`
   - Change `self._deliver_hint()` in `_handle_command` → `await self._deliver_hint()`
   - Required because `HintEngine.generate_hint` is an async SDK call; without this
     the coroutine is silently dropped and the LLM is never called.
-- [ ] Write `hints/engine.py`:
+- [x] Write `hints/engine.py`:
   - `HintEngine` class wraps the Anthropic SDK
   - **Validate `ANTHROPIC_API_KEY` at `__init__`** — raise `RuntimeError` with a clear
     setup message if missing; do not wait until the 4th hint to crash.
@@ -296,25 +296,27 @@ Help me implement this as a Python class with an on_file_change method.
       "1. Initialize two pointers at start and end
        2. While they haven't crossed..."
     ```
-  - **LLM hints (4th and 5th) always use `HintLevel.PSEUDOCODE`** — the student has
-    exhausted all pre-baked hints and needs maximum specificity. The LLM is told to
-    be more granular than the pre-baked pseudocode but still no runnable code.
-  - Method: `async def generate_hint(problem, current_code, hint_level) -> str`
+  - **LLM hints (4th and 5th) escalate via prompt, not enum** — both use `HintLevel.PSEUDOCODE`
+    as the level, but `generate_hint` also receives `llm_hint_number: int` (1 or 2).
+    The prompt instructs: hint 1 of 2 → more specific than pre-baked pseudocode but leave
+    room for discovery; hint 2 of 2 → maximum detail short of runnable code.
+    No new enum values needed; escalation is tuned entirely in the system prompt.
+  - Method: `async def generate_hint(problem, current_code, hint_level, llm_hint_number) -> str`
     — no `previous_hints` param; token efficiency, pre-baked hints cover prior context
   - **Error handling**: catch `anthropic.APIError`, `anthropic.APITimeoutError`, and
     `anthropic.AuthenticationError` — return a safe fallback string instead of crashing:
     `"Hint unavailable right now. Try again or use # :solution."`
   - Returns: a markdown-formatted hint string
-- [ ] Wire `HintEngine` into orchestrator:
+- [x] Wire `HintEngine` into orchestrator:
   - Replace LLM stubs in `_deliver_hint` with real `await self._hint_engine.generate_hint(...)`
-  - Pass `HintLevel.PSEUDOCODE` for both the 4th and 5th hint calls
-- [ ] Write mock-based unit tests for `HintEngine`:
+  - Pass `HintLevel.PSEUDOCODE` for both calls; pass `llm_hint_number=1` for hint #4, `llm_hint_number=2` for hint #5
+- [x] Write mock-based unit tests for `HintEngine`:
   - Mock `anthropic.AsyncAnthropic` client — verify correct model is used
   - Verify Block 1 has `cache_control: {"type": "ephemeral"}` and Block 2 does not
   - Verify `previous_hints` is never sent in any API call
   - Automated solution-leak check: assert hint response does not contain the function
     body from `problem.starter_code` or known solution keywords
-- [ ] Create Claude Code sub-agent file `.claude/agents/hint-coach.md`:
+- [x] Create Claude Code sub-agent file `.claude/agents/hint-coach.md`:
   ```yaml
   ---
   name: hint-coach
@@ -324,7 +326,7 @@ Help me implement this as a Python class with an on_file_change method.
   ---
   You are an expert at Socratic teaching methods...
   ```
-- [ ] Commit: "feat: Socratic hint engine with 5-level escalation"
+- [x] Commit: "feat: Socratic hint engine with 5-level escalation"
 
 ### Claude Code prompt
 ```
@@ -332,10 +334,11 @@ I'm building the hint engine for my coding coach. The critical constraint:
 it must NEVER reveal the answer. It gives Socratic hints — 3 pre-baked
 (already resolved by the orchestrator) then up to 2 LLM-generated ones.
 Help me write the async generate_hint method that takes the problem,
-current code, and hint level (always PSEUDOCODE for LLM hints). Use the
-Anthropic Python SDK with prompt caching: system prompt + problem context
-as a cacheable block, current code as the dynamic block. Handle API errors
-with a safe fallback string.
+current code, hint level (always PSEUDOCODE for LLM hints), and
+llm_hint_number (1 or 2). Use the Anthropic Python SDK with prompt caching:
+system prompt + problem context as cacheable blocks, current code +
+llm_hint_number escalation instruction as the dynamic block. Handle API
+errors with a safe fallback string.
 ```
 
 ### Milestone

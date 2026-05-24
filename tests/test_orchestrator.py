@@ -4,6 +4,7 @@ import asyncio
 import datetime
 import uuid
 from pathlib import Path
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -21,6 +22,15 @@ from src.problems.bank import ProblemBank
 
 
 # ─── Fixtures ────────────────────────────────────────────────────────────────
+
+
+@pytest.fixture(autouse=True)
+def mock_hint_engine():
+    with patch("src.coach.orchestrator.HintEngine") as mock:
+        instance = MagicMock()
+        instance.generate_hint = AsyncMock(return_value="LLM hint text")
+        mock.return_value = instance
+        yield mock
 
 
 @pytest.fixture()
@@ -157,15 +167,24 @@ class TestHintDelivery:
             asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.HINT)))
         assert orchestrator._hints_delivered[2] == problem.hints[2].text
 
-    def test_fourth_hint_is_llm_stub(self, orchestrator: Orchestrator) -> None:
+    def test_fourth_hint_calls_llm_with_hint_number_1(
+        self, orchestrator: Orchestrator, mock_hint_engine: MagicMock
+    ) -> None:
         for _ in range(4):
             asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.HINT)))
-        assert "LLM Hint 1" in orchestrator._hints_delivered[3]
+        calls = mock_hint_engine.return_value.generate_hint.call_args_list
+        assert calls[0].kwargs["llm_hint_number"] == 1
+        assert len(orchestrator._hints_delivered) == 4
 
-    def test_fifth_hint_is_second_llm_stub(self, orchestrator: Orchestrator) -> None:
+    def test_fifth_hint_calls_llm_with_hint_number_2(
+        self, orchestrator: Orchestrator, mock_hint_engine: MagicMock
+    ) -> None:
         for _ in range(5):
             asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.HINT)))
-        assert "LLM Hint 2" in orchestrator._hints_delivered[4]
+        calls = mock_hint_engine.return_value.generate_hint.call_args_list
+        last_call_kwargs = calls[-1].kwargs
+        assert last_call_kwargs["llm_hint_number"] == 2
+        assert len(orchestrator._hints_delivered) == 5
 
     def test_sixth_hint_is_max_reached_message(self, orchestrator: Orchestrator) -> None:
         for _ in range(6):

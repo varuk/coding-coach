@@ -5,9 +5,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from src.coach.coach_writer import update_coach_md
-from src.coach.models import Problem, ProblemResult, Session, SessionState
+from src.coach.models import HintLevel, Problem, ProblemResult, Session, SessionState
 from src.coach.watcher import FileChangeEvent, MagicCommand
 from src.coach.workspace import SOLUTION_FILENAME
+from src.hints.engine import HintEngine
 
 MAX_PREBAKED_HINTS: int = 3
 MAX_LLM_HINTS: int = 2
@@ -53,6 +54,7 @@ class Orchestrator:
         self._problem_start_time: float = time.monotonic()
         self._recent_diffs: list[str] = []
         self._stop_requested: bool = False
+        self._hint_engine = HintEngine()
 
         self._write_coach_md()
 
@@ -77,7 +79,7 @@ class Orchestrator:
 
     async def _handle_command(self, command: MagicCommand) -> None:
         if command == MagicCommand.HINT:
-            self._deliver_hint()
+            await self._deliver_hint()
         elif command == MagicCommand.SUBMIT:
             self._handle_submit()
         elif command == MagicCommand.NEXT:
@@ -87,7 +89,7 @@ class Orchestrator:
         elif command == MagicCommand.SOLUTION:
             self._handle_solution()
 
-    def _deliver_hint(self) -> None:
+    async def _deliver_hint(self) -> None:
         hint_index = len(self._hints_delivered)
 
         if hint_index < MAX_PREBAKED_HINTS:
@@ -95,10 +97,12 @@ class Orchestrator:
             self._hints_delivered.append(hint_text)
             self._state = SessionState.HINTING
         elif hint_index < MAX_TOTAL_HINTS:
-            # LLM hint engine placeholder — implemented in Phase 4
-            hint_text = (
-                f"[LLM Hint {hint_index - MAX_PREBAKED_HINTS + 1}] "
-                "(Hint engine not yet implemented — coming in Phase 4)"
+            llm_hint_number = hint_index - MAX_PREBAKED_HINTS + 1
+            hint_text = await self._hint_engine.generate_hint(
+                problem=self._problem,
+                current_code=self._current_code,
+                hint_level=HintLevel.PSEUDOCODE,
+                llm_hint_number=llm_hint_number,
             )
             self._hints_delivered.append(hint_text)
             self._state = SessionState.HINTING
