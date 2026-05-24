@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import datetime
+import uuid
 from pathlib import Path
 
 import click
@@ -8,8 +10,10 @@ from rich.console import Console
 from rich.prompt import Prompt
 
 from src.coach.editor import open_editor
+from src.coach.models import Session
+from src.coach.orchestrator import Orchestrator
+from src.coach.watcher import SolutionWatcher
 from src.coach.workspace import create_workspace
-from src.coach.watcher import FileChangeEvent, SolutionWatcher
 from src.problems.bank import ProblemBank
 
 console = Console()
@@ -66,28 +70,24 @@ def start(topic: str | None, difficulty: str | None, editor: str) -> None:
         "Add [yellow]# :hint[/yellow] and save to get a hint."
     )
 
-    asyncio.run(_watch_session(workspace_path / "solution.py"))
+    session = Session(
+        id=uuid.uuid4().hex[:12],
+        timestamp=datetime.datetime.now(),
+        problems_attempted=[],
+        total_time=datetime.timedelta(0),
+        weakness_areas={},
+    )
+    orchestrator = Orchestrator(problem, workspace_path, session)
+
+    asyncio.run(_watch_session(workspace_path / "solution.py", orchestrator))
 
 
-async def _on_change_placeholder(event: FileChangeEvent) -> None:
-    """Temporary handler — prints events until the orchestrator is wired up (Phase 3)."""
-    if event.is_idle:
-        console.print("[yellow]Idle[/yellow] — no changes detected for a while.")
-        return
-
-    if event.magic_command is not None:
-        console.print(f"[bold green]Command detected:[/bold green] :{event.magic_command.value}")
-    elif event.diff:
-        lines_changed = event.diff.count("\n+") + event.diff.count("\n-")
-        console.print(f"[dim]File changed[/dim] (~{lines_changed} line(s) modified)")
-
-
-async def _watch_session(solution_path: Path) -> None:
-    watcher = SolutionWatcher(solution_path, on_change=_on_change_placeholder)
+async def _watch_session(solution_path: Path, orchestrator: Orchestrator) -> None:
+    watcher = SolutionWatcher(solution_path, on_change=orchestrator.on_file_change)
     try:
         await watcher.start()
-        while True:
-            await asyncio.sleep(1)
+        while not orchestrator.stop_requested:
+            await asyncio.sleep(0.5)
     except KeyboardInterrupt:
         pass
     finally:

@@ -1,0 +1,183 @@
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from src.coach.coach_writer import update_coach_md
+from src.coach.models import Problem, ProblemResult, Session, SessionState
+from src.coach.watcher import FileChangeEvent, MagicCommand
+from src.coach.workspace import SOLUTION_FILENAME
+
+MAX_PREBAKED_HINTS: int = 3
+MAX_LLM_HINTS: int = 2
+MAX_TOTAL_HINTS: int = MAX_PREBAKED_HINTS + MAX_LLM_HINTS
+
+_CIRCLE_WINDOW: int = 3  # consecutive saves to check for repetition
+
+
+@dataclass
+class _ProgressAnalysis:
+    net_lines_added: int
+    is_going_in_circles: bool
+
+
+def _analyze_progress(current_code: str, starter_code: str, recent_diffs: list[str]) -> _ProgressAnalysis:
+    starter_lines = set(starter_code.splitlines())
+    current_lines = set(current_code.splitlines())
+    net_lines_added = len(current_lines - starter_lines)
+
+    is_going_in_circles = False
+    if len(recent_diffs) >= _CIRCLE_WINDOW:
+        window = recent_diffs[-_CIRCLE_WINDOW:]
+        if len(set(window)) == 1 and window[0] != "":
+            is_going_in_circles = True
+
+    return _ProgressAnalysis(
+        net_lines_added=net_lines_added,
+        is_going_in_circles=is_going_in_circles,
+    )
+
+
+class Orchestrator:
+    def __init__(self, problem: Problem, workspace_path: Path, session: Session) -> None:
+        self._problem = problem
+        self._workspace_path = workspace_path
+        self._session = session
+        self._state = SessionState.PRESENTING
+        self._current_code: str = (workspace_path / SOLUTION_FILENAME).read_text(encoding="utf-8")
+        self._hints_delivered: list[str] = []
+        self._complexity_cache: str | None = None
+        self._test_results: str | None = None
+        self._attempt_count: int = 0
+        self._problem_start_time: float = time.monotonic()
+        self._recent_diffs: list[str] = []
+        self._stop_requested: bool = False
+
+        self._write_coach_md()
+
+    @property
+    def stop_requested(self) -> bool:
+        return self._stop_requested
+
+    async def on_file_change(self, event: FileChangeEvent) -> None:
+        if event.is_idle:
+            return
+
+        self._current_code = event.new_content
+
+        if len(self._recent_diffs) >= _CIRCLE_WINDOW * 2:
+            self._recent_diffs.pop(0)
+        self._recent_diffs.append(event.diff)
+
+        if event.magic_command is not None:
+            await self._handle_command(event.magic_command)
+        else:
+            self._handle_code_change(event.diff)
+
+    async def _handle_command(self, command: MagicCommand) -> None:
+        if command == MagicCommand.HINT:
+            self._deliver_hint()
+        elif command == MagicCommand.SUBMIT:
+            self._handle_submit()
+        elif command == MagicCommand.NEXT:
+            self._handle_next()
+        elif command == MagicCommand.END:
+            self._handle_end()
+        elif command == MagicCommand.SOLUTION:
+            self._handle_solution()
+
+    def _deliver_hint(self) -> None:
+        hint_index = len(self._hints_delivered)
+
+        if hint_index < MAX_PREBAKED_HINTS:
+            hint_text = self._problem.hints[hint_index].text
+            self._hints_delivered.append(hint_text)
+            self._state = SessionState.HINTING
+        elif hint_index < MAX_TOTAL_HINTS:
+            # LLM hint engine placeholder — implemented in Phase 4
+            hint_text = (
+                f"[LLM Hint {hint_index - MAX_PREBAKED_HINTS + 1}] "
+                "(Hint engine not yet implemented — coming in Phase 4)"
+            )
+            self._hints_delivered.append(hint_text)
+            self._state = SessionState.HINTING
+        else:
+            self._hints_delivered.append(
+                "Max hints reached. Type `# :solution` and save to reveal the answer."
+            )
+            self._state = SessionState.HINTING
+
+        self._write_coach_md()
+        self._state = SessionState.CODING
+        self._write_coach_md()
+
+    def _handle_submit(self) -> None:
+        self._state = SessionState.TESTING
+        self._attempt_count += 1
+        self._write_coach_md()
+
+        # Verifier placeholder — implemented in Phase 5
+        self._test_results = (
+            "⚙️ Test runner not yet implemented (coming in Phase 5). "
+            "Treat this as a successful submission for now."
+        )
+        self._state = SessionState.REVIEWING
+        self._write_coach_md()
+
+    def _handle_next(self) -> None:
+        self._record_problem_result(solved=False)
+        self._state = SessionState.COMPLETE
+        self._write_coach_md()
+        self._stop_requested = True
+
+    def _handle_end(self) -> None:
+        self._record_problem_result(solved=False)
+        self._state = SessionState.COMPLETE
+        self._write_coach_md()
+        self._stop_requested = True
+
+    def _handle_solution(self) -> None:
+        solution_note = (
+            "## Solution\n\n"
+            f"```python\n{self._problem.starter_code}\n```\n\n"
+            "_Solution revealed. Use `# :next` to move to the next problem._"
+        )
+        self._test_results = solution_note
+        self._state = SessionState.REVIEWING
+        self._write_coach_md()
+
+    def _handle_code_change(self, diff: str) -> None:
+        if not diff:
+            return
+        self._state = SessionState.CODING
+        progress = _analyze_progress(
+            self._current_code,
+            self._problem.starter_code,
+            self._recent_diffs,
+        )
+        _ = progress  # logged here; richer UI coming in Phase 8
+        self._write_coach_md()
+
+    def _record_problem_result(self, *, solved: bool) -> None:
+        import datetime
+
+        elapsed = time.monotonic() - self._problem_start_time
+        result = ProblemResult(
+            problem_id=self._problem.id,
+            solved=solved,
+            time_taken=datetime.timedelta(seconds=elapsed),
+            hints_used=len(self._hints_delivered),
+            attempts=self._attempt_count,
+            complexity_analysis=self._complexity_cache,
+        )
+        self._session.problems_attempted.append(result)
+
+    def _write_coach_md(self) -> None:
+        update_coach_md(
+            workspace_path=self._workspace_path,
+            problem=self._problem,
+            hints=self._hints_delivered,
+            test_results=self._test_results,
+            status=self._state.value,
+        )
