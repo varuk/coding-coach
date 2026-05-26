@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.coach.models import Problem
+from src.coach.models import ComplexityResult, Problem
 from src.coach.workspace import COACH_MD_FILENAME
 
 STATUS_ICONS: dict[str, str] = {
@@ -42,7 +42,22 @@ def _format_hints_section(hints: list[str]) -> str:
 def _format_results_section(test_results: str | None) -> str:
     if test_results is None:
         return "## Test Results\n\n*No submission yet. Add `# :submit` and save to run tests.*\n"
+    # _format_test_results in runner.py already emits "## Test Results"; avoid doubling the header
+    if test_results.lstrip().startswith("## "):
+        return test_results if test_results.endswith("\n") else test_results + "\n"
     return f"## Test Results\n\n{test_results}\n"
+
+
+def _format_complexity_section(result: ComplexityResult) -> str:
+    optimal_badge = "✅ Optimal" if result.is_optimal else "⚠️ Not optimal"
+    lines = [
+        "## Complexity\n",
+        f"**Time:** `{result.time_complexity}`  **Space:** `{result.space_complexity}`  — {optimal_badge}\n",
+        f"\n{result.explanation}\n",
+    ]
+    if not result.is_optimal and result.improvement_hint:
+        lines.append(f"\n> **Can you do better?** {result.improvement_hint}\n")
+    return "\n".join(lines)
 
 
 def _format_status_section(status: str) -> str:
@@ -56,13 +71,16 @@ def update_coach_md(
     hints: list[str],
     test_results: str | None,
     status: str,
+    complexity: ComplexityResult | None = None,
 ) -> None:
     sections = [
         _format_problem_section(problem),
         _format_hints_section(hints),
         _format_results_section(test_results),
-        _format_status_section(status),
     ]
+    if complexity is not None:
+        sections.append(_format_complexity_section(complexity))
+    sections.append(_format_status_section(status))
     content = _SECTION_SEPARATOR.join(sections)
     coach_md_path = workspace_path / COACH_MD_FILENAME
     coach_md_path.write_text(content, encoding="utf-8")

@@ -49,6 +49,8 @@ class Problem:
     param_types: dict[str, str] = field(default_factory=dict)
     return_type: str | None = None
     unordered_output: bool = False
+    optimal_time_complexity: str | None = None
+    optimal_space_complexity: str | None = None
 
 
 @dataclass
@@ -69,13 +71,24 @@ class TestResults:
 
 
 @dataclass
+class ComplexityResult:
+    time_complexity: str
+    space_complexity: str
+    explanation: str
+    is_optimal: bool
+    optimal_time: str
+    optimal_space: str
+    improvement_hint: str | None
+
+
+@dataclass
 class ProblemResult:
     problem_id: str
     solved: bool
     time_taken: timedelta
     hints_used: int
     attempts: int
-    complexity_analysis: str | None
+    complexity_analysis: ComplexityResult | None
 
 
 @dataclass

@@ -6,9 +6,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from src.coach.coach_writer import update_coach_md
-from src.coach.models import HintLevel, Problem, ProblemResult, Session, SessionState, TestResults
+from src.coach.models import ComplexityResult, HintLevel, Problem, ProblemResult, Session, SessionState, TestResults
 from src.coach.watcher import FileChangeEvent, MagicCommand
 from src.coach.workspace import SOLUTION_FILENAME
+from src.complexity.analyzer import ComplexityAnalyzer
 from src.hints.engine import HintEngine
 from src.verifier.runner import _format_test_results, run_tests
 
@@ -50,13 +51,15 @@ class Orchestrator:
         self._state = SessionState.PRESENTING
         self._current_code: str = (workspace_path / SOLUTION_FILENAME).read_text(encoding="utf-8")
         self._hints_delivered: list[str] = []
-        self._complexity_cache: str | None = None
+        self._complexity_cache: ComplexityResult | None = None
         self._test_results: str | None = None
         self._attempt_count: int = 0
         self._problem_start_time: float = time.monotonic()
         self._recent_diffs: list[str] = []
         self._stop_requested: bool = False
+        self._problem_solved: bool = False
         self._hint_engine = HintEngine()
+        self._complexity_analyzer = ComplexityAnalyzer()
 
         self._write_coach_md()
 
@@ -133,21 +136,34 @@ class Orchestrator:
         is_syntax_error = test_results.error is not None and "Syntax error" in test_results.error
         if is_syntax_error:
             self._state = SessionState.CODING
-        else:
-            self._state = SessionState.REVIEWING
-            # Phase 6: on first all-pass solve, trigger complexity analysis
-            # if test_results.failed == 0 and self._complexity_cache is None: ...
+            self._write_coach_md()
+            return
+
+        self._state = SessionState.REVIEWING
+
+        first_solve = (
+            test_results.failed == 0
+            and test_results.error is None
+            and self._complexity_cache is None
+        )
+
+        if first_solve:
+            self._problem_solved = True
+            self._write_coach_md()
+            result = await self._complexity_analyzer.analyze(self._problem, self._current_code)
+            if result is not None:
+                self._complexity_cache = result
 
         self._write_coach_md()
 
     def _handle_next(self) -> None:
-        self._record_problem_result(solved=False)
+        self._record_problem_result(solved=self._problem_solved)
         self._state = SessionState.COMPLETE
         self._write_coach_md()
         self._stop_requested = True
 
     def _handle_end(self) -> None:
-        self._record_problem_result(solved=False)
+        self._record_problem_result(solved=self._problem_solved)
         self._state = SessionState.COMPLETE
         self._write_coach_md()
         self._stop_requested = True
@@ -195,4 +211,5 @@ class Orchestrator:
             hints=self._hints_delivered,
             test_results=self._test_results,
             status=self._state.value,
+            complexity=self._complexity_cache,
         )

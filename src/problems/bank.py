@@ -39,6 +39,8 @@ def _parse_problem(data: dict) -> Problem:
         param_types=data.get("param_types", {}),
         return_type=data.get("return_type"),
         unordered_output=data.get("unordered_output", False),
+        optimal_time_complexity=data.get("optimal_time_complexity"),
+        optimal_space_complexity=data.get("optimal_space_complexity"),
     )
 
 

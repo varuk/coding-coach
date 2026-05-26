@@ -454,22 +454,112 @@ errors with a safe fallback string.
 **Goal:** An LLM-powered agent that analyzes time and space complexity.
 **Time:** ~2 hours
 **Concepts learned:** Code analysis prompting, structured output from LLMs
+**Status:** ✅ COMPLETED
+
+### Pre-implementation decisions (resolved in design review)
+
+These resolve gaps found auditing Phase 6 against the actual code/data model. Several
+original tasks referenced data and mechanisms that don't exist yet.
+
+1. **Optimal-complexity reference must be ADDED to the data model first.** The original
+   Block-1 prompt and JSON schema both assume a known optimal, but `Problem` has no such
+   field and `problems.json` has no such data. Add two optional fields to `Problem`
+   (backwards-compatible, like the Phase 5 additions):
+   - `optimal_time_complexity: str | None = None`
+   - `optimal_space_complexity: str | None = None`
+   Populate all 5 problems in `problems.json` and read them in `bank.py` `_parse_problem`.
+   The analyzer compares the user's code against this reference instead of inventing the
+   optimum — otherwise `is_optimal` is the model grading its own guess.
+
+2. **Analyzer returns a `ComplexityResult` dataclass, NOT a raw dict.** The `-> dict`
+   signature in `complexity/CLAUDE.md` violates the global "never raw dicts" rule. Add a
+   `ComplexityResult` dataclass to `models.py` (canonical home for all dataclasses) with
+   fields matching the JSON schema. This decision overrides `complexity/CLAUDE.md`.
+
+3. **Retype the cache fields.** `Orchestrator._complexity_cache` and
+   `ProblemResult.complexity_analysis` are currently `str | None` but must hold the
+   structured result: change both to `ComplexityResult | None`. A module-level
+   `_format_complexity_section(result) -> str` produces the display markdown.
+
+4. **Solve tracking is a Phase 6 PREREQUISITE.** `_handle_next`/`_handle_end` currently
+   hardcode `_record_problem_result(solved=False)`, and nothing ever records a solve.
+   Add `_problem_solved: bool` to `Orchestrator`, set it `True` inside `_handle_submit`
+   when `results.failed == 0 and results.error is None`, and pass
+   `solved=self._problem_solved` when recording. Without this, `ProblemResult.solved` is
+   always `False` even when `complexity_analysis` is populated (contradictory), and Phase 7
+   analytics report a permanent 0% solve rate.
+
+5. **`analyze` is async and awaited directly.** It is a native async SDK call — use
+   `await self._complexity_analyzer.analyze(...)`, NOT `run_in_executor` (that wrapper is
+   only for the synchronous `run_tests`). Instantiate `ComplexityAnalyzer()` in
+   `Orchestrator.__init__` alongside `HintEngine` (API key already required there).
+
+6. **`_handle_submit` writes COACH.md TWICE on a first solve.** Write test results first
+   (state `REVIEWING`), then `await` the ~1–2s analysis, then write again with the
+   complexity section. Otherwise the user stares at "all passed" with no signal that
+   analysis is running.
+
+7. **Structured JSON via response prefill + defensive parsing.** Haiku frequently wraps
+   JSON in ```` ```json ```` fences or adds prose. Prefill the assistant turn with `{`,
+   prepend `{` to the response text before `json.loads`, and strip code fences defensively.
+   Invalid/unparseable JSON → return `None`; the orchestrator then shows test results only
+   and never crashes.
+
+8. **Loose complexity-notation validation only.** A strict charset regex rejects valid
+   answers like `O(n log n)`, `O(V + E)`, `O(2^n)`, `O(n!)`. Validate with `^O\(.+\)$` or
+   skip notation validation entirely. This overrides the strict rule in `complexity/CLAUDE.md`.
+
+9. **Caching is kept for pattern-consistency but yields ~no savings here.** The
+   once-per-problem guard (decision: analyze only on first solve) means the cacheable
+   `system + problem` prefix is never reused for the same problem; cross-problem reuse of
+   the system block is marginal and likely below the ~1024-token cache minimum. The real
+   token lever is "analyze once on first solve" (Token Efficiency Constraints rule #3),
+   not caching. Don't over-invest.
+
+10. **`:next` ENDS the session today — there is no multi-problem loop.** `cli.py` runs one
+    `Orchestrator` then exits; both `_handle_next` and `_handle_end` set
+    `_stop_requested = True`. So the only real "subsequent solve" is a *retry re-submit of
+    the same problem*, which the `_complexity_cache is None` guard already covers.
+    Multi-problem sessions are deferred to Phase 7+. (Original wording "re-runs after
+    `:next`" was wrong and is corrected below.)
 
 ### Tasks
 
-- [ ] Write `complexity/analyzer.py`:
-  - `ComplexityAnalyzer` class wraps Anthropic SDK
-  - **Token efficiency**: only called on first successful solve. Orchestrator passes a
-    `complexity_solved` flag; once set, this analyzer is never called again for that problem.
-  - **Model**: use `claude-haiku-4-5-20251001` (structured JSON output, narrow task)
-  - **Prompt caching**: structure the API call as two blocks:
-    - Block 1 (cacheable): system prompt + problem description + optimal complexity reference
+- [x] Add optimal-complexity fields to `models.py` and data:
+  - `optimal_time_complexity: str | None = None`, `optimal_space_complexity: str | None = None` on `Problem`
+  - Populate all 5 problems in `problems.json` with their known optimal complexities
+  - Read both fields in `bank.py` `_parse_problem` (via `.get(...)`, backwards-compatible)
+- [x] Add `ComplexityResult` dataclass to `models.py`:
+  ```python
+  @dataclass
+  class ComplexityResult:
+      time_complexity: str
+      space_complexity: str
+      explanation: str
+      is_optimal: bool
+      optimal_time: str
+      optimal_space: str
+      improvement_hint: str | None
+  ```
+  - Retype `ProblemResult.complexity_analysis` to `ComplexityResult | None`
+- [x] Write `complexity/analyzer.py`:
+  - `ComplexityAnalyzer` class wraps `anthropic.AsyncAnthropic`; validate `ANTHROPIC_API_KEY`
+    at `__init__` with a clear `RuntimeError` (mirror `HintEngine`)
+  - **Token efficiency**: only called on first successful solve (orchestrator enforces the
+    `_complexity_cache is None` guard); never re-analyzes a solved problem
+  - **Model**: `claude-haiku-4-5-20251001`; add a named `MAX_ANALYSIS_TOKENS` constant (no magic numbers)
+  - **Prompt caching**: two blocks (kept for consistency — see decision #9):
+    - Block 1 (cacheable): system prompt + problem description + optimal-complexity reference
       → `cache_control: {"type": "ephemeral"}`
     - Block 2 (dynamic): the user's code to analyze
+  - **Structured output** (decision #7): prefill assistant turn with `{`; prepend `{` before
+    parse; strip ```` ```json ```` fences defensively
   - System prompt:
     ```
     Analyze the time and space complexity of the given Python code.
-    Respond in JSON:
+    You are given the known optimal complexity for this problem as a reference.
+    Set is_optimal by comparing the user's code against that reference.
+    Respond ONLY with JSON (no prose, no code fences):
     {
       "time_complexity": "O(n)",
       "space_complexity": "O(1)",
@@ -480,22 +570,60 @@ errors with a safe fallback string.
       "improvement_hint": null
     }
     ```
-  - Method: `analyze(code, problem_context)` → returns parsed JSON
-- [ ] Wire into orchestrator:
-  - After ALL tests pass on first solve → call complexity analyzer, cache result
-  - On subsequent solves (re-runs after `:next` or retry) → use cached result, no API call
-  - Include results in COACH.md review section
-  - If not optimal → add a "Can you do better?" prompt with a hint about the optimal approach
-- [ ] Create Claude Code sub-agent `.claude/agents/complexity-reviewer.md`
-- [ ] Test with known solutions (verify it correctly identifies O(n), O(n²), O(n log n), etc.)
-- [ ] Commit: "feat: complexity analyzer sub-agent"
+  - **Error handling**: catch `anthropic.APIError`, `anthropic.APITimeoutError`,
+    `anthropic.AuthenticationError`, and `json.JSONDecodeError` → return `None`
+  - **Field provenance**: trust the LLM only for `time_complexity`, `space_complexity`,
+    `explanation`, `is_optimal`, and `improvement_hint`. Fill `optimal_time`/`optimal_space`
+    in `ComplexityResult` from `problem.optimal_time_complexity`/`optimal_space_complexity`
+    (the known reference) — do not trust the model to echo them back accurately.
+  - Method: `async def analyze(self, problem: Problem, code: str) -> ComplexityResult | None`
+    (takes the `Problem` and formats context internally, mirroring `HintEngine.generate_hint`)
+- [x] Wire into orchestrator:
+  - Add `_problem_solved: bool` (decision #4); set `True` in `_handle_submit` on `failed == 0 and error is None`
+  - Instantiate `self._complexity_analyzer = ComplexityAnalyzer()` in `__init__`
+  - In `_handle_submit`: on first all-pass solve AND `self._complexity_cache is None` →
+    write test results, `await` analysis, store `ComplexityResult` in `_complexity_cache`, write again
+  - Retype `_complexity_cache` to `ComplexityResult | None`
+  - `_handle_next`/`_handle_end` pass `solved=self._problem_solved` to `_record_problem_result`
+  - On a retry re-submit of an already-solved problem → cache hit, no API call (guard)
+  - If analysis returns `None` → COACH.md shows test results only, no crash
+- [x] Render complexity in COACH.md:
+  - Add a `complexity: ComplexityResult | None` parameter to `update_coach_md` and a
+    `_format_complexity_section` in `coach_writer.py` (do NOT overload `_test_results`,
+    which already doubles as the `:solution` note holder)
+  - `_format_complexity_section` must emit its OWN `## Complexity` header exactly once and be
+    appended to the `sections` list directly — follow the clean `_format_*` pattern, do not
+    re-wrap. **Pre-existing bug to fix while here**: `_format_test_results` (runner.py) already
+    emits `## Test Results`, and `_format_results_section` (coach_writer.py) wraps it in
+    `## Test Results` again → production COACH.md has a doubled header (unit tests miss it
+    because they pass plain strings). Fix the results path too while editing this file.
+  - If `is_optimal` is `False` → render the `improvement_hint` as a "Can you do better?" prompt
+    (informational only — acting on it requires a future re-analysis path; see decision #10)
+- [x] `.claude/agents/complexity-reviewer.md` — **already created**; review for accuracy
+- [x] Write `tests/test_complexity.py` (mirror `test_hint_engine.py`):
+  - Raises without API key; correct model used; `MAX_ANALYSIS_TOKENS` passed
+  - Block 1 has `cache_control`, Block 2 does not
+  - Valid JSON → parsed `ComplexityResult`; fenced JSON (```` ```json ````) still parses
+  - Invalid JSON / `APIError` / `AuthenticationError` → returns `None`
+- [x] Update `tests/test_orchestrator.py`:
+  - **Add an autouse `mock_complexity_analyzer` fixture** patching
+    `src.coach.orchestrator.ComplexityAnalyzer` (mirror the existing `mock_hint_engine`
+    fixture) — without it, every all-pass submit test (the `mock_run_tests` fixture defaults
+    to `failed=0`) now triggers the real analyzer, hitting the API or failing on no API key
+  - Test: first all-pass solve calls analyzer once and caches; retry re-submit does NOT call again
+  - Test: `_handle_next`/`_handle_end` after a solve record `solved=True`; without a solve record `solved=False`
+- [x] Test with known solutions (verify it correctly identifies O(n), O(n²), O(n log n), etc.)
+- [x] Commit: "feat: complexity analyzer sub-agent"
 
 ### Claude Code prompt
 ```
 Build a complexity analyzer that uses Claude to analyze Python code's
-time and space complexity. It should return structured JSON with the
-complexity, explanation, whether it's optimal, and an improvement hint
-if it's not. Use the Anthropic SDK with structured JSON output.
+time and space complexity. It returns a ComplexityResult dataclass (not a
+dict) with the complexity, explanation, whether it's optimal (compared
+against a known-optimal reference passed in the problem), and an
+improvement hint if not. Use the Anthropic AsyncAnthropic SDK with prompt
+caching and response prefill to force clean JSON; on any API or JSON error
+return None so the orchestrator degrades gracefully.
 ```
 
 ### Milestone
@@ -513,6 +641,10 @@ if it's not. Use the Anthropic SDK with structured JSON output.
 - [ ] Set up SQLite database (`~/.coding-coach/history.db`):
   - Table: `sessions` — id, timestamp, duration, problems_attempted, problems_solved
   - Table: `attempts` — id, session_id, problem_id, solved, time_seconds, hints_used, complexity_result
+    - `complexity_result` stores a TEXT column: Phase 6 made `ProblemResult.complexity_analysis`
+      a `ComplexityResult` dataclass (not a string), so serialize with `json.dumps(asdict(...))`
+      (or `None`) on write and parse back on read. Depends on Phase 6's solve-tracking fix —
+      `solved` is now meaningful, not always `False`.
   - Table: `topics` — topic_name, total_attempted, total_solved, avg_time, avg_hints
 - [ ] Write `analytics/tracker.py`:
   - `record_attempt(problem_result)` — saves to DB after each problem

@@ -19,78 +19,191 @@
       },
       {
         "level": "PSEUDOCODE",
-        "text": "1. Create an empty dictionary: seen = {}\n2. For each index i and value num in nums:\n   a. Calculate complement = target - num\n   b. If complement is in seen: return [seen[complement], i]\n   c. Otherwise: seen[num] = i\n3. (No return needed — problem guarantees exactly one solution)"
+        "text": "1. Create an empty dictionary: seen = {}\n2. For each index i and value num in nums:\n   a. Calculate complement = target - num\n   b. If complement is in seen: return [seen[complement], i]\n   c. Otherwise: seen[num] = i\n3. (No return needed \u2014 problem guarantees exactly one solution)"
       }
     ],
     "test_cases": [
       {
-        "input": {"nums": [2, 7, 11, 15], "target": 9},
-        "expected_output": [0, 1],
+        "input": {
+          "nums": [
+            2,
+            7,
+            11,
+            15
+          ],
+          "target": 9
+        },
+        "expected_output": [
+          0,
+          1
+        ],
         "is_hidden": false,
         "description": "Basic case from problem description"
       },
       {
-        "input": {"nums": [3, 2, 4], "target": 6},
-        "expected_output": [1, 2],
+        "input": {
+          "nums": [
+            3,
+            2,
+            4
+          ],
+          "target": 6
+        },
+        "expected_output": [
+          1,
+          2
+        ],
         "is_hidden": false,
         "description": "Solution not at position 0"
       },
       {
-        "input": {"nums": [3, 3], "target": 6},
-        "expected_output": [0, 1],
+        "input": {
+          "nums": [
+            3,
+            3
+          ],
+          "target": 6
+        },
+        "expected_output": [
+          0,
+          1
+        ],
         "is_hidden": false,
         "description": "Duplicate values, answer uses both indices"
       },
       {
-        "input": {"nums": [1, 2, 3, 4, 5], "target": 9},
-        "expected_output": [3, 4],
+        "input": {
+          "nums": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "target": 9
+        },
+        "expected_output": [
+          3,
+          4
+        ],
         "is_hidden": false,
         "description": "Solution at the end of the array"
       },
       {
-        "input": {"nums": [-1, -2, -3, -4], "target": -6},
-        "expected_output": [1, 3],
+        "input": {
+          "nums": [
+            -1,
+            -2,
+            -3,
+            -4
+          ],
+          "target": -6
+        },
+        "expected_output": [
+          1,
+          3
+        ],
         "is_hidden": false,
         "description": "Negative numbers"
       },
       {
-        "input": {"nums": [0, 4, 3, 0], "target": 0},
-        "expected_output": [0, 3],
+        "input": {
+          "nums": [
+            0,
+            4,
+            3,
+            0
+          ],
+          "target": 0
+        },
+        "expected_output": [
+          0,
+          3
+        ],
         "is_hidden": false,
         "description": "Zero values summing to zero"
       },
       {
-        "input": {"nums": [1, 5, 3, 2, 8], "target": 10},
-        "expected_output": [3, 4],
+        "input": {
+          "nums": [
+            1,
+            5,
+            3,
+            2,
+            8
+          ],
+          "target": 10
+        },
+        "expected_output": [
+          3,
+          4
+        ],
         "is_hidden": true,
         "description": "Hidden: solution spans middle and end"
       },
       {
-        "input": {"nums": [100, 200, 300, 400], "target": 700},
-        "expected_output": [2, 3],
+        "input": {
+          "nums": [
+            100,
+            200,
+            300,
+            400
+          ],
+          "target": 700
+        },
+        "expected_output": [
+          2,
+          3
+        ],
         "is_hidden": true,
         "description": "Hidden: large values"
       },
       {
-        "input": {"nums": [-3, 4, 3, 90], "target": 0},
-        "expected_output": [0, 2],
+        "input": {
+          "nums": [
+            -3,
+            4,
+            3,
+            90
+          ],
+          "target": 0
+        },
+        "expected_output": [
+          0,
+          2
+        ],
         "is_hidden": true,
         "description": "Hidden: mixed signs summing to zero"
       },
       {
-        "input": {"nums": [2, 5, 5, 11], "target": 10},
-        "expected_output": [1, 2],
+        "input": {
+          "nums": [
+            2,
+            5,
+            5,
+            11
+          ],
+          "target": 10
+        },
+        "expected_output": [
+          1,
+          2
+        ],
         "is_hidden": true,
         "description": "Hidden: duplicate values, answer is the pair of duplicates"
       }
-    ]
+    ],
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(n)"
   },
   {
     "id": "reverse-linked-list",
     "title": "Reverse Linked List",
     "topic": "linked-lists",
     "difficulty": "medium",
-    "param_types": {"head": "ListNode"},
+    "param_types": {
+      "head": "ListNode"
+    },
     "return_type": "ListNode",
     "description": "Given the head of a singly linked list, reverse the list, and return the reversed list.\n\nExample 1:\n  Input: head = [1, 2, 3, 4, 5]\n  Output: [5, 4, 3, 2, 1]\n\nExample 2:\n  Input: head = [1, 2]\n  Output: [2, 1]\n\nConstraints:\n  - The number of nodes in the list is in the range [0, 5000]\n  - Node values are in range [-5000, 5000]",
     "starter_code": "from typing import Optional\n\nclass ListNode:\n    def __init__(self, val: int = 0, next: Optional['ListNode'] = None) -> None:\n        self.val = val\n        self.next = next\n\ndef reverse_list(head: Optional[ListNode]) -> Optional[ListNode]:\n    pass",
@@ -111,66 +224,170 @@
     ],
     "test_cases": [
       {
-        "input": {"head": [1, 2, 3, 4, 5]},
-        "expected_output": [5, 4, 3, 2, 1],
+        "input": {
+          "head": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "expected_output": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
         "is_hidden": false,
         "description": "Basic 5-node list"
       },
       {
-        "input": {"head": [1, 2]},
-        "expected_output": [2, 1],
+        "input": {
+          "head": [
+            1,
+            2
+          ]
+        },
+        "expected_output": [
+          2,
+          1
+        ],
         "is_hidden": false,
         "description": "Two-node list"
       },
       {
-        "input": {"head": []},
+        "input": {
+          "head": []
+        },
         "expected_output": [],
         "is_hidden": false,
         "description": "Empty list (head is None)"
       },
       {
-        "input": {"head": [1]},
-        "expected_output": [1],
+        "input": {
+          "head": [
+            1
+          ]
+        },
+        "expected_output": [
+          1
+        ],
         "is_hidden": false,
         "description": "Single node, no change"
       },
       {
-        "input": {"head": [1, 2, 3]},
-        "expected_output": [3, 2, 1],
+        "input": {
+          "head": [
+            1,
+            2,
+            3
+          ]
+        },
+        "expected_output": [
+          3,
+          2,
+          1
+        ],
         "is_hidden": false,
         "description": "Odd-length list"
       },
       {
-        "input": {"head": [1, 2, 3, 4]},
-        "expected_output": [4, 3, 2, 1],
+        "input": {
+          "head": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "expected_output": [
+          4,
+          3,
+          2,
+          1
+        ],
         "is_hidden": false,
         "description": "Even-length list"
       },
       {
-        "input": {"head": [-1, -2, -3]},
-        "expected_output": [-3, -2, -1],
+        "input": {
+          "head": [
+            -1,
+            -2,
+            -3
+          ]
+        },
+        "expected_output": [
+          -3,
+          -2,
+          -1
+        ],
         "is_hidden": true,
         "description": "Hidden: negative values"
       },
       {
-        "input": {"head": [5, 5, 5]},
-        "expected_output": [5, 5, 5],
+        "input": {
+          "head": [
+            5,
+            5,
+            5
+          ]
+        },
+        "expected_output": [
+          5,
+          5,
+          5
+        ],
         "is_hidden": true,
         "description": "Hidden: all same values"
       },
       {
-        "input": {"head": [0]},
-        "expected_output": [0],
+        "input": {
+          "head": [
+            0
+          ]
+        },
+        "expected_output": [
+          0
+        ],
         "is_hidden": true,
         "description": "Hidden: single zero node"
       },
       {
-        "input": {"head": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]},
-        "expected_output": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1],
+        "input": {
+          "head": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        "expected_output": [
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
         "is_hidden": true,
         "description": "Hidden: longer list"
       }
-    ]
+    ],
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(1)"
   },
   {
     "id": "valid-parentheses",
@@ -196,85 +413,113 @@
     ],
     "test_cases": [
       {
-        "input": {"s": "()"},
+        "input": {
+          "s": "()"
+        },
         "expected_output": true,
         "is_hidden": false,
         "description": "Simple matching pair"
       },
       {
-        "input": {"s": "()[]{}"},
+        "input": {
+          "s": "()[]{}"
+        },
         "expected_output": true,
         "is_hidden": false,
         "description": "Multiple different types in sequence"
       },
       {
-        "input": {"s": "(]"},
+        "input": {
+          "s": "(]"
+        },
         "expected_output": false,
         "is_hidden": false,
         "description": "Mismatched bracket types"
       },
       {
-        "input": {"s": "([)]"},
+        "input": {
+          "s": "([)]"
+        },
         "expected_output": false,
         "is_hidden": false,
         "description": "Incorrectly interleaved brackets"
       },
       {
-        "input": {"s": "{[]}"},
+        "input": {
+          "s": "{[]}"
+        },
         "expected_output": true,
         "is_hidden": false,
         "description": "Correctly nested different types"
       },
       {
-        "input": {"s": ""},
+        "input": {
+          "s": ""
+        },
         "expected_output": true,
         "is_hidden": false,
         "description": "Empty string is valid"
       },
       {
-        "input": {"s": "((("},
+        "input": {
+          "s": "((("
+        },
         "expected_output": false,
         "is_hidden": false,
         "description": "All open brackets, no closes"
       },
       {
-        "input": {"s": ")))"},
+        "input": {
+          "s": ")))"
+        },
         "expected_output": false,
         "is_hidden": false,
         "description": "All close brackets, no opens"
       },
       {
-        "input": {"s": "((()))"},
+        "input": {
+          "s": "((()))"
+        },
         "expected_output": true,
         "is_hidden": true,
         "description": "Hidden: deeply nested same type"
       },
       {
-        "input": {"s": "({[]})"},
+        "input": {
+          "s": "({[]})"
+        },
         "expected_output": true,
         "is_hidden": true,
         "description": "Hidden: all three types correctly nested"
       },
       {
-        "input": {"s": "([{}])"},
+        "input": {
+          "s": "([{}])"
+        },
         "expected_output": true,
         "is_hidden": true,
         "description": "Hidden: another valid nesting pattern"
       },
       {
-        "input": {"s": "[(])"},
+        "input": {
+          "s": "[(])"
+        },
         "expected_output": false,
         "is_hidden": true,
         "description": "Hidden: interleaved mismatching"
       }
-    ]
+    ],
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(n)"
   },
   {
     "id": "max-depth-binary-tree",
     "title": "Maximum Depth of Binary Tree",
     "topic": "trees",
     "difficulty": "easy",
-    "param_types": {"root": "TreeNode"},
+    "param_types": {
+      "root": "TreeNode"
+    },
     "description": "Given the root of a binary tree, return its maximum depth.\n\nThe maximum depth is the number of nodes along the longest path from the root node down to the farthest leaf node.\n\nExample 1:\n  Input: root = [3, 9, 20, null, null, 15, 7]\n  Output: 3\n  Explanation: The tree has depth 3 (path: 3 -> 20 -> 15 or 3 -> 20 -> 7)\n\nExample 2:\n  Input: root = [1, null, 2]\n  Output: 2",
     "starter_code": "from typing import Optional\n\nclass TreeNode:\n    def __init__(self, val: int = 0, left: Optional['TreeNode'] = None, right: Optional['TreeNode'] = None) -> None:\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef max_depth(root: Optional[TreeNode]) -> int:\n    pass",
     "time_limit_minutes": 20,
@@ -294,66 +539,138 @@
     ],
     "test_cases": [
       {
-        "input": {"root": [3, 9, 20, null, null, 15, 7]},
+        "input": {
+          "root": [
+            3,
+            9,
+            20,
+            null,
+            null,
+            15,
+            7
+          ]
+        },
         "expected_output": 3,
         "is_hidden": false,
         "description": "Standard 3-level balanced tree"
       },
       {
-        "input": {"root": [1, null, 2]},
+        "input": {
+          "root": [
+            1,
+            null,
+            2
+          ]
+        },
         "expected_output": 2,
         "is_hidden": false,
         "description": "Right-skewed, depth 2"
       },
       {
-        "input": {"root": []},
+        "input": {
+          "root": []
+        },
         "expected_output": 0,
         "is_hidden": false,
         "description": "Empty tree"
       },
       {
-        "input": {"root": [1]},
+        "input": {
+          "root": [
+            1
+          ]
+        },
         "expected_output": 1,
         "is_hidden": false,
         "description": "Single node"
       },
       {
-        "input": {"root": [1, 2, 3]},
+        "input": {
+          "root": [
+            1,
+            2,
+            3
+          ]
+        },
         "expected_output": 2,
         "is_hidden": false,
         "description": "Perfect 2-level tree"
       },
       {
-        "input": {"root": [1, 2, null, 3]},
+        "input": {
+          "root": [
+            1,
+            2,
+            null,
+            3
+          ]
+        },
         "expected_output": 3,
         "is_hidden": false,
         "description": "Left-skewed, depth 3"
       },
       {
-        "input": {"root": [1, 2, 3, 4, 5, 6, 7]},
+        "input": {
+          "root": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
         "expected_output": 3,
         "is_hidden": true,
         "description": "Hidden: perfect 3-level tree"
       },
       {
-        "input": {"root": [1, 2, 3, 4, null, null, null, 5]},
+        "input": {
+          "root": [
+            1,
+            2,
+            3,
+            4,
+            null,
+            null,
+            null,
+            5
+          ]
+        },
         "expected_output": 4,
         "is_hidden": true,
         "description": "Hidden: deep left path"
       },
       {
-        "input": {"root": [0, -1, 1]},
+        "input": {
+          "root": [
+            0,
+            -1,
+            1
+          ]
+        },
         "expected_output": 2,
         "is_hidden": true,
         "description": "Hidden: negative values (depth is independent of node values)"
       },
       {
-        "input": {"root": [1, null, 2, null, 3]},
+        "input": {
+          "root": [
+            1,
+            null,
+            2,
+            null,
+            3
+          ]
+        },
         "expected_output": 3,
         "is_hidden": true,
         "description": "Hidden: right-skewed, depth 3"
       }
-    ]
+    ],
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(h)"
   },
   {
     "id": "climbing-stairs",
@@ -379,65 +696,87 @@
     ],
     "test_cases": [
       {
-        "input": {"n": 2},
+        "input": {
+          "n": 2
+        },
         "expected_output": 2,
         "is_hidden": false,
         "description": "Base example 1: two ways"
       },
       {
-        "input": {"n": 3},
+        "input": {
+          "n": 3
+        },
         "expected_output": 3,
         "is_hidden": false,
         "description": "Base example 2: three ways"
       },
       {
-        "input": {"n": 1},
+        "input": {
+          "n": 1
+        },
         "expected_output": 1,
         "is_hidden": false,
         "description": "Minimum input: one step, one way"
       },
       {
-        "input": {"n": 4},
+        "input": {
+          "n": 4
+        },
         "expected_output": 5,
         "is_hidden": false,
         "description": "Four steps: five ways"
       },
       {
-        "input": {"n": 5},
+        "input": {
+          "n": 5
+        },
         "expected_output": 8,
         "is_hidden": false,
         "description": "Five steps: eight ways"
       },
       {
-        "input": {"n": 6},
+        "input": {
+          "n": 6
+        },
         "expected_output": 13,
         "is_hidden": false,
         "description": "Six steps: thirteen ways"
       },
       {
-        "input": {"n": 10},
+        "input": {
+          "n": 10
+        },
         "expected_output": 89,
         "is_hidden": true,
         "description": "Hidden: ten steps"
       },
       {
-        "input": {"n": 20},
+        "input": {
+          "n": 20
+        },
         "expected_output": 10946,
         "is_hidden": true,
         "description": "Hidden: twenty steps"
       },
       {
-        "input": {"n": 35},
+        "input": {
+          "n": 35
+        },
         "expected_output": 14930352,
         "is_hidden": true,
         "description": "Hidden: larger value"
       },
       {
-        "input": {"n": 45},
+        "input": {
+          "n": 45
+        },
         "expected_output": 1836311903,
         "is_hidden": true,
         "description": "Hidden: maximum constraint"
       }
-    ]
+    ],
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(1)"
   }
 ]

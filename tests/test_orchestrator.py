@@ -34,6 +34,24 @@ def mock_hint_engine():
 
 
 @pytest.fixture(autouse=True)
+def mock_complexity_analyzer():
+    from src.coach.models import ComplexityResult
+    with patch("src.coach.orchestrator.ComplexityAnalyzer") as mock:
+        instance = MagicMock()
+        instance.analyze = AsyncMock(return_value=ComplexityResult(
+            time_complexity="O(n)",
+            space_complexity="O(n)",
+            explanation="Single pass.",
+            is_optimal=True,
+            optimal_time="O(n)",
+            optimal_space="O(n)",
+            improvement_hint=None,
+        ))
+        mock.return_value = instance
+        yield mock
+
+
+@pytest.fixture(autouse=True)
 def mock_run_tests():
     with patch("src.coach.orchestrator.run_tests") as mock:
         mock.return_value = TestResults(passed=10, failed=0, tests=[])
@@ -292,3 +310,93 @@ class TestSolution:
         asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.SOLUTION)))
         assert orchestrator._test_results is not None
         assert "Solution" in orchestrator._test_results
+
+
+# ─── Complexity integration ───────────────────────────────────────────────────
+
+
+class TestComplexityIntegration:
+    def test_first_all_pass_calls_analyzer_once(
+        self,
+        orchestrator: Orchestrator,
+        mock_complexity_analyzer: MagicMock,
+        mock_run_tests: MagicMock,
+    ) -> None:
+        mock_run_tests.return_value = TestResults(passed=10, failed=0, tests=[])
+        asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.SUBMIT)))
+        mock_complexity_analyzer.return_value.analyze.assert_called_once()
+
+    def test_first_all_pass_caches_result(
+        self,
+        orchestrator: Orchestrator,
+        mock_run_tests: MagicMock,
+    ) -> None:
+        mock_run_tests.return_value = TestResults(passed=10, failed=0, tests=[])
+        asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.SUBMIT)))
+        assert orchestrator._complexity_cache is not None
+
+    def test_retry_submit_does_not_call_analyzer_again(
+        self,
+        orchestrator: Orchestrator,
+        mock_complexity_analyzer: MagicMock,
+        mock_run_tests: MagicMock,
+    ) -> None:
+        mock_run_tests.return_value = TestResults(passed=10, failed=0, tests=[])
+        asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.SUBMIT)))
+        asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.SUBMIT)))
+        mock_complexity_analyzer.return_value.analyze.assert_called_once()
+
+    def test_failed_submit_does_not_call_analyzer(
+        self,
+        orchestrator: Orchestrator,
+        mock_complexity_analyzer: MagicMock,
+        mock_run_tests: MagicMock,
+    ) -> None:
+        mock_run_tests.return_value = TestResults(passed=8, failed=2, tests=[])
+        asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.SUBMIT)))
+        mock_complexity_analyzer.return_value.analyze.assert_not_called()
+
+    def test_analyzer_returning_none_does_not_crash(
+        self,
+        orchestrator: Orchestrator,
+        mock_complexity_analyzer: MagicMock,
+        mock_run_tests: MagicMock,
+    ) -> None:
+        mock_run_tests.return_value = TestResults(passed=10, failed=0, tests=[])
+        mock_complexity_analyzer.return_value.analyze = AsyncMock(return_value=None)
+        asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.SUBMIT)))
+        assert orchestrator._state == SessionState.REVIEWING
+        assert orchestrator._complexity_cache is None
+
+    def test_handle_end_after_solve_records_solved_true(
+        self,
+        orchestrator: Orchestrator,
+        session: Session,
+        mock_run_tests: MagicMock,
+    ) -> None:
+        mock_run_tests.return_value = TestResults(passed=10, failed=0, tests=[])
+        asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.SUBMIT)))
+        asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.END)))
+        assert session.problems_attempted[0].solved is True
+
+    def test_handle_end_without_solve_records_solved_false(
+        self,
+        orchestrator: Orchestrator,
+        session: Session,
+        mock_run_tests: MagicMock,
+    ) -> None:
+        mock_run_tests.return_value = TestResults(passed=8, failed=2, tests=[])
+        asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.SUBMIT)))
+        asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.END)))
+        assert session.problems_attempted[0].solved is False
+
+    def test_handle_next_after_solve_records_solved_true(
+        self,
+        orchestrator: Orchestrator,
+        session: Session,
+        mock_run_tests: MagicMock,
+    ) -> None:
+        mock_run_tests.return_value = TestResults(passed=10, failed=0, tests=[])
+        asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.SUBMIT)))
+        asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.NEXT)))
+        assert session.problems_attempted[0].solved is True
