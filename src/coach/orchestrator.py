@@ -1,14 +1,16 @@
 from __future__ import annotations
 
+import asyncio
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from src.coach.coach_writer import update_coach_md
-from src.coach.models import HintLevel, Problem, ProblemResult, Session, SessionState
+from src.coach.models import HintLevel, Problem, ProblemResult, Session, SessionState, TestResults
 from src.coach.watcher import FileChangeEvent, MagicCommand
 from src.coach.workspace import SOLUTION_FILENAME
 from src.hints.engine import HintEngine
+from src.verifier.runner import _format_test_results, run_tests
 
 MAX_PREBAKED_HINTS: int = 3
 MAX_LLM_HINTS: int = 2
@@ -81,7 +83,7 @@ class Orchestrator:
         if command == MagicCommand.HINT:
             await self._deliver_hint()
         elif command == MagicCommand.SUBMIT:
-            self._handle_submit()
+            await self._handle_submit()
         elif command == MagicCommand.NEXT:
             self._handle_next()
         elif command == MagicCommand.END:
@@ -116,17 +118,26 @@ class Orchestrator:
         self._state = SessionState.CODING
         self._write_coach_md()
 
-    def _handle_submit(self) -> None:
+    async def _handle_submit(self) -> None:
         self._state = SessionState.TESTING
         self._attempt_count += 1
         self._write_coach_md()
 
-        # Verifier placeholder — implemented in Phase 5
-        self._test_results = (
-            "⚙️ Test runner not yet implemented (coming in Phase 5). "
-            "Treat this as a successful submission for now."
+        loop = asyncio.get_running_loop()
+        test_results: TestResults = await loop.run_in_executor(
+            None, run_tests, self._current_code, self._problem
         )
-        self._state = SessionState.REVIEWING
+
+        self._test_results = _format_test_results(test_results)
+
+        is_syntax_error = test_results.error is not None and "Syntax error" in test_results.error
+        if is_syntax_error:
+            self._state = SessionState.CODING
+        else:
+            self._state = SessionState.REVIEWING
+            # Phase 6: on first all-pass solve, trigger complexity analysis
+            # if test_results.failed == 0 and self._complexity_cache is None: ...
+
         self._write_coach_md()
 
     def _handle_next(self) -> None:

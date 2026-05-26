@@ -351,49 +351,99 @@ errors with a safe fallback string.
 **Time:** ~3 hours
 **Concepts learned:** Sandboxed execution, subprocess management, security
 
+### Pre-implementation decisions (resolved in design review)
+
+1. **`execute_code` signature** — takes `code: str` only (the full harness script), not a
+   separate `test_input`. The runner composes the harness; the sandbox just runs a code string.
+   `execute_code(code: str, timeout: int = 5) -> SandboxResult`
+
+2. **Function name extraction** — use `ast` to find the first top-level `FunctionDef` in
+   `problem.starter_code`. No `function_name` field added to `Problem`. Extracts
+   `two_sum`, `reverse_list`, etc. automatically.
+
+3. **Scalable type system for complex inputs/outputs** — three additions:
+   - New file `verifier/type_registry.py`: `TypeSpec(class_code, builder_code, serializer_code)`
+     and `TYPE_REGISTRY: dict[str, TypeSpec]`. Adding a new type = one registry entry.
+   - New optional fields on `Problem` (with defaults, backwards-compatible):
+     - `param_types: dict[str, str]` — maps param name to type name, e.g. `{"head": "ListNode"}`
+     - `return_type: str | None` — type name if return value needs serialization, else `None`
+     - `unordered_output: bool` — `True` for problems like Two Sum where order doesn't matter
+   - Problems with plain types (Climbing Stairs, Valid Parentheses) need no changes.
+   - Test harness embeds only the types it needs; builders/serializers use Python's dynamic
+     name resolution — if user code redefines `ListNode`, builders use the user's version.
+
+4. **`TestResult` / `TestResults` dataclasses** — live in `models.py` (canonical home for
+   all dataclasses), not in the verifier CLAUDE.md where they were specified.
+
+5. **`_handle_submit` must be async** — same fix as `_deliver_hint` in Phase 4. Use
+   `asyncio.get_running_loop().run_in_executor(None, run_tests, ...)` to avoid blocking
+   the event loop during subprocess execution.
+
+6. **Resource limits** — Linux-only via `resource` module. macOS guard: check
+   `sys.platform == "linux"` before calling `preexec_fn`. No silent failure.
+
+7. **Output comparison** — default: exact match. When `problem.unordered_output is True`
+   and both actual/expected are lists: use `sorted()` comparison.
+
+8. **User `print()` isolation** — harness redirects `sys.stdout → sys.stderr` before
+   pasting user code, then restores it. Only the harness result goes to stdout. This
+   prevents user debug prints from corrupting the JSON output parsing.
+
 ### Tasks
 
-- [ ] Write `verifier/sandbox.py`:
-  - `execute_code(code_string, test_input, timeout=5)`:
-    - Write code to a temp file
-    - Run via `subprocess.run()` with:
-      - `timeout` (kill after 5 seconds)
-      - `capture_output=True`
-      - Resource limits if on Linux (memory cap via `resource` module)
-    - Return: stdout, stderr, exit_code, duration_ms
-  - Security considerations:
-    - Never run with shell=True
-    - Temp file in isolated directory
-    - No network access (not critical for MVP but note it)
-- [ ] Write `verifier/runner.py`:
-  - `run_tests(user_code, problem)`:
-    - For each test case in the problem:
-      - Build a test script that imports the user's function and runs it
-      - Call sandbox.execute_code with the test script
-      - Compare actual output to expected output
-    - Return: `TestResults` (list of pass/fail per test, overall stats)
-  - Handle common errors gracefully:
-    - SyntaxError → "Your code has a syntax error on line X"
-    - TimeoutError → "Your solution timed out (>5s). Consider a more efficient approach."
-    - RuntimeError → "Runtime error: [message]"
-- [ ] Wire verifier into orchestrator:
-  - On `:submit` → call `run_tests()` → write results to COACH.md
-  - If all tests pass → transition to REVIEWING
-  - If some fail → show which failed (but don't show expected output for hidden tests)
-  - If syntax error → show error but stay in CODING state
-- [ ] Write tests: verify sandbox timeout works, syntax errors caught, correct output comparison
-- [ ] Commit: "feat: sandboxed code verifier with test runner"
-
-### Claude Code prompt
-```
-Help me build a safe code execution sandbox in Python. It should:
-1. Take a code string and test input
-2. Write to a temp file and run via subprocess with a 5s timeout
-3. Capture stdout, stderr, and duration
-4. Handle SyntaxError, TimeoutError, and RuntimeError gracefully
-Then build a test runner that runs the user's function against
-a list of test cases and returns pass/fail results.
-```
+- [x] Add `TestResult`, `TestResults` dataclasses to `models.py`
+- [x] Add `param_types`, `return_type`, `unordered_output` optional fields to `Problem` in `models.py`
+- [x] Update `bank.py` `_parse_problem` to read the three new optional fields
+- [x] Update `problems.json`:
+  - `two-sum`: add `"unordered_output": true`
+  - `reverse-linked-list`: add `"param_types": {"head": "ListNode"}`, `"return_type": "ListNode"`
+  - `max-depth-binary-tree`: add `"param_types": {"root": "TreeNode"}`
+- [x] Write `verifier/type_registry.py`:
+  - `TypeSpec` frozen dataclass with `class_code`, `builder_code`, `serializer_code`
+  - `TYPE_REGISTRY` with `ListNode` and `TreeNode` entries (more types added here as needed)
+- [x] Write `verifier/sandbox.py`:
+  - `SandboxResult` dataclass: `stdout`, `stderr`, `exit_code`, `duration_ms`, `timed_out`
+  - `execute_code(code: str, timeout: int = 5) -> SandboxResult`:
+    - Write to temp file, run via `subprocess.run()` with `capture_output=True`
+    - Never `shell=True`; temp file cleaned up in `finally` block
+    - `preexec_fn=_apply_memory_limit` on Linux only (256 MB cap via `resource.RLIMIT_AS`)
+    - `subprocess.TimeoutExpired` → return `SandboxResult(timed_out=True, exit_code=-1)`
+- [x] Write `verifier/runner.py`:
+  - `_extract_function_name(starter_code)` — finds first top-level `FunctionDef` via `ast`
+  - `_compare_outputs(actual, expected, unordered)` — sorted-list comparison when `unordered=True`
+  - `_build_harness(user_code, test_case, problem, fn_name) -> str`:
+    - Preamble: `import json as _json`, `import sys as _sys`
+    - Embed `TypeSpec` code blocks for each type in `param_types` + `return_type`
+    - Paste user code; redirect stdout → stderr inside try block wrapping the call; restore after
+    - Embed `_raw_inputs = {repr(test_case.input)}`
+    - Call `fn_name(param=_build_TypeName(_raw_inputs["param"]) or _raw_inputs["param"])`
+    - Serialize result via `_serialize_TypeName` if `return_type` set, else `json.dumps` directly
+    - Wrap call in `try/except Exception` → print error JSON to stderr + `sys.exit(1)`
+  - `run_tests(user_code, problem) -> TestResults`:
+    - `ast.parse(user_code)` → catch `SyntaxError` → return early with `error` set
+    - Loop test cases: build harness → `execute_code` → parse stdout as JSON
+    - `timed_out` → error message; non-zero exit → stderr as error; else compare outputs
+  - Also fixed two bugs in `problems.json` found during testing:
+    - `two-sum` hidden test: `[1, 5, 3, 2, 8]` target 10 expected `[1, 4]` → corrected to `[3, 4]`
+    - `max-depth-binary-tree` hidden test: `[1, null, 2, null, null, null, 3]` → corrected to `[1, null, 2, null, 3]`
+- [x] Make `_handle_submit` async in orchestrator and wire `run_tests`:
+  - `async def _handle_submit(self)` — `await self._handle_submit()` in `_handle_command`
+  - `run_in_executor(None, run_tests, self._current_code, self._problem)`
+  - Syntax error → stay in `CODING`; all else → `REVIEWING`
+  - Add `_format_test_results(results: TestResults) -> str` module-level function in `runner.py`
+  - Phase 6 hook comment left in place: if all pass and `_complexity_cache is None` → (Phase 6)
+- [x] Write `tests/test_verifier.py`:
+  - `TestExecuteCode`: runs simple code, captures stderr, timeout enforced, no `shell=True`
+  - `TestRunTestsPlain`: syntax error short-circuits, correct two_sum all-pass, wrong solution
+    some-fail, unordered output accepted, timeout returns failure, runtime error handled,
+    hidden tests tracked, user print isolation
+  - `TestRunTestsComplexTypes`: ListNode correct/wrong, TreeNode correct/empty
+  - `TestBuildHarness`: type preamble inclusion/exclusion, stdout redirect placement
+  - `TestExtractFunctionName`: simple function, top-level function after class definition
+- [x] Update `tests/test_orchestrator.py`:
+  - Added autouse `mock_run_tests` fixture that patches `src.coach.orchestrator.run_tests`
+  - Added test cases: all-pass → REVIEWING, syntax error → CODING, some failures → REVIEWING
+- [x] Commit: "feat: sandboxed code verifier with test runner"
 
 ### Milestone
 ✅ You write a correct solution → `# :submit` → "12/12 tests passed". You write a buggy one → it shows which tests failed.

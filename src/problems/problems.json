@@ -7,6 +7,7 @@
     "description": "Given an array of integers nums and an integer target, return the indices of the two numbers such that they add up to target.\n\nYou may assume that each input would have exactly one solution, and you may not use the same element twice. You can return the answer in any order.\n\nExample 1:\n  Input: nums = [2, 7, 11, 15], target = 9\n  Output: [0, 1]\n  Explanation: nums[0] + nums[1] == 9\n\nExample 2:\n  Input: nums = [3, 2, 4], target = 6\n  Output: [1, 2]",
     "starter_code": "def two_sum(nums: list[int], target: int) -> list[int]:\n    pass",
     "time_limit_minutes": 20,
+    "unordered_output": true,
     "hints": [
       {
         "level": "NUDGE",
@@ -60,7 +61,7 @@
       },
       {
         "input": {"nums": [1, 5, 3, 2, 8], "target": 10},
-        "expected_output": [1, 4],
+        "expected_output": [3, 4],
         "is_hidden": true,
         "description": "Hidden: solution spans middle and end"
       },
@@ -89,6 +90,8 @@
     "title": "Reverse Linked List",
     "topic": "linked-lists",
     "difficulty": "medium",
+    "param_types": {"head": "ListNode"},
+    "return_type": "ListNode",
     "description": "Given the head of a singly linked list, reverse the list, and return the reversed list.\n\nExample 1:\n  Input: head = [1, 2, 3, 4, 5]\n  Output: [5, 4, 3, 2, 1]\n\nExample 2:\n  Input: head = [1, 2]\n  Output: [2, 1]\n\nConstraints:\n  - The number of nodes in the list is in the range [0, 5000]\n  - Node values are in range [-5000, 5000]",
     "starter_code": "from typing import Optional\n\nclass ListNode:\n    def __init__(self, val: int = 0, next: Optional['ListNode'] = None) -> None:\n        self.val = val\n        self.next = next\n\ndef reverse_list(head: Optional[ListNode]) -> Optional[ListNode]:\n    pass",
     "time_limit_minutes": 25,
@@ -271,6 +274,7 @@
     "title": "Maximum Depth of Binary Tree",
     "topic": "trees",
     "difficulty": "easy",
+    "param_types": {"root": "TreeNode"},
     "description": "Given the root of a binary tree, return its maximum depth.\n\nThe maximum depth is the number of nodes along the longest path from the root node down to the farthest leaf node.\n\nExample 1:\n  Input: root = [3, 9, 20, null, null, 15, 7]\n  Output: 3\n  Explanation: The tree has depth 3 (path: 3 -> 20 -> 15 or 3 -> 20 -> 7)\n\nExample 2:\n  Input: root = [1, null, 2]\n  Output: 2",
     "starter_code": "from typing import Optional\n\nclass TreeNode:\n    def __init__(self, val: int = 0, left: Optional['TreeNode'] = None, right: Optional['TreeNode'] = None) -> None:\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef max_depth(root: Optional[TreeNode]) -> int:\n    pass",
     "time_limit_minutes": 20,
@@ -344,7 +348,7 @@
         "description": "Hidden: negative values (depth is independent of node values)"
       },
       {
-        "input": {"root": [1, null, 2, null, null, null, 3]},
+        "input": {"root": [1, null, 2, null, 3]},
         "expected_output": 3,
         "is_hidden": true,
         "description": "Hidden: right-skewed, depth 3"

@@ -36,6 +36,9 @@ def _parse_problem(data: dict) -> Problem:
         test_cases=[_parse_test_case(tc) for tc in data["test_cases"]],
         time_limit_minutes=data["time_limit_minutes"],
         hints=[_parse_hint(h) for h in data["hints"]],
+        param_types=data.get("param_types", {}),
+        return_type=data.get("return_type"),
+        unordered_output=data.get("unordered_output", False),
     )
 
 

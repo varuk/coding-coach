@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from src.coach.models import Session, SessionState
+from src.coach.models import Session, SessionState, TestResults
 from src.coach.orchestrator import (
     MAX_PREBAKED_HINTS,
     MAX_TOTAL_HINTS,
@@ -30,6 +30,13 @@ def mock_hint_engine():
         instance = MagicMock()
         instance.generate_hint = AsyncMock(return_value="LLM hint text")
         mock.return_value = instance
+        yield mock
+
+
+@pytest.fixture(autouse=True)
+def mock_run_tests():
+    with patch("src.coach.orchestrator.run_tests") as mock:
+        mock.return_value = TestResults(passed=10, failed=0, tests=[])
         yield mock
 
 
@@ -223,6 +230,29 @@ class TestSubmit:
         for _ in range(3):
             asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.SUBMIT)))
         assert orchestrator._attempt_count == 3
+
+    def test_all_pass_transitions_to_reviewing(
+        self, orchestrator: Orchestrator, mock_run_tests: MagicMock
+    ) -> None:
+        mock_run_tests.return_value = TestResults(passed=10, failed=0, tests=[])
+        asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.SUBMIT)))
+        assert orchestrator._state == SessionState.REVIEWING
+
+    def test_syntax_error_stays_in_coding(
+        self, orchestrator: Orchestrator, mock_run_tests: MagicMock
+    ) -> None:
+        mock_run_tests.return_value = TestResults(
+            passed=0, failed=10, tests=[], error="Syntax error on line 1: invalid syntax"
+        )
+        asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.SUBMIT)))
+        assert orchestrator._state == SessionState.CODING
+
+    def test_some_failures_transitions_to_reviewing(
+        self, orchestrator: Orchestrator, mock_run_tests: MagicMock
+    ) -> None:
+        mock_run_tests.return_value = TestResults(passed=8, failed=2, tests=[])
+        asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.SUBMIT)))
+        assert orchestrator._state == SessionState.REVIEWING
 
 
 # ─── End / Next commands ──────────────────────────────────────────────────────
