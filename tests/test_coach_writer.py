@@ -125,3 +125,30 @@ class TestUpdateCoachMd:
         content = (tmp_path / COACH_MD_FILENAME).read_text(encoding="utf-8")
         assert "New hint" in content
         assert "1/1 passed" in content
+
+
+class TestTimerDisplay:
+    def test_no_elapsed_omits_timer_text(self, sample_problem: Problem) -> None:
+        section = _format_problem_section(sample_problem, elapsed_seconds=None)
+        assert "Elapsed" not in section
+        assert "Remaining" not in section
+
+    def test_elapsed_shows_minutes(self, sample_problem: Problem) -> None:
+        section = _format_problem_section(sample_problem, elapsed_seconds=65.0)
+        assert "Elapsed" in section
+        assert "1m" in section
+
+    def test_remaining_computed_correctly(self, sample_problem: Problem) -> None:
+        # time_limit_minutes=20, elapsed=65s → 1m elapsed, 19m remaining
+        section = _format_problem_section(sample_problem, elapsed_seconds=65.0)
+        assert "19m" in section
+
+    def test_remaining_never_negative(self, sample_problem: Problem) -> None:
+        # elapsed > limit
+        section = _format_problem_section(sample_problem, elapsed_seconds=9999.0)
+        assert "0m" in section  # remaining clamped to 0
+
+    def test_update_coach_md_passes_elapsed(self, sample_problem: Problem, tmp_path: Path) -> None:
+        update_coach_md(tmp_path, sample_problem, [], None, "CODING", elapsed_seconds=65.0)
+        content = (tmp_path / COACH_MD_FILENAME).read_text(encoding="utf-8")
+        assert "Elapsed" in content

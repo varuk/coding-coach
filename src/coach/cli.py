@@ -2,19 +2,21 @@ from __future__ import annotations
 
 import asyncio
 import datetime
+import os
 import uuid
 from pathlib import Path
 
 import click
 from rich.console import Console
 from rich.prompt import Prompt
+from rich.table import Table
 
 from src.analytics.reporter import generate_lifetime_report, generate_session_report
 from src.analytics.tracker import ProgressTracker
 from src.coach.editor import open_editor
 from src.coach.models import Session
 from src.coach.orchestrator import Orchestrator
-from src.coach.watcher import SolutionWatcher
+from src.coach.watcher import FileChangeEvent, SolutionWatcher
 from src.coach.workspace import create_workspace
 from src.problems.bank import ProblemBank
 
@@ -33,8 +35,29 @@ def cli() -> None:
 @click.option("--topic", default=None, help="Problem topic (e.g. arrays, trees)")
 @click.option("--difficulty", default=None, help="Difficulty: easy, medium, hard")
 @click.option("--editor", default="code", show_default=True, help="Editor command to launch")
-def start(topic: str | None, difficulty: str | None, editor: str) -> None:
+@click.option(
+    "--language",
+    default="python",
+    show_default=True,
+    type=click.Choice(["python"]),
+    help="Programming language (only Python supported)",
+)
+@click.option("--timer", default=None, type=int, help="Override time limit (minutes)")
+def start(
+    topic: str | None,
+    difficulty: str | None,
+    editor: str,
+    language: str,
+    timer: int | None,
+) -> None:
     """Start a new coaching session."""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        console.print("[bold red]Error:[/bold red] ANTHROPIC_API_KEY is not set.")
+        console.print("\nSet it with:")
+        console.print("  [cyan]export ANTHROPIC_API_KEY=sk-ant-...[/cyan]")
+        console.print("  [dim]Or add it to a .env file and run: source .env[/dim]")
+        raise SystemExit(1)
+
     bank = ProblemBank()
     available_topics = bank.get_topics()
     tracker = ProgressTracker()
@@ -55,13 +78,19 @@ def start(topic: str | None, difficulty: str | None, editor: str) -> None:
             "Choose difficulty", choices=["easy", "medium", "hard"], default="easy"
         )
 
-    try:
-        problem = bank.select_problem(topic=topic, difficulty=difficulty)
-    except ValueError as exc:
-        console.print(f"[red]Error:[/red] {exc}")
-        raise SystemExit(1)
+    with console.status("[bold green]Selecting problem...[/bold green]", spinner="dots"):
+        try:
+            problem = bank.select_problem(topic=topic, difficulty=difficulty)
+        except ValueError as exc:
+            console.print(f"[red]Error:[/red] {exc}")
+            console.print(f"[dim]Available topics: {', '.join(available_topics)}[/dim]")
+            raise SystemExit(1)
+
+    if timer is not None:
+        problem.time_limit_minutes = timer
 
     console.print(f"\n[green]Loading:[/green] {problem.title} ({problem.difficulty})")
+    console.print(f"[dim]Language: {language}[/dim]")
 
     workspace_path = create_workspace(problem)
     console.print(f"[dim]Workspace:[/dim] {workspace_path}")
@@ -91,9 +120,11 @@ def start(topic: str | None, difficulty: str | None, editor: str) -> None:
 
     generate_session_report(orchestrator.session, tracker)
 
-    plan = asyncio.run(tracker.generate_study_plan(tracker.get_patterns()))
-    if plan:
-        console.print(f"\n[bold]Study Plan:[/bold]\n{plan}")
+    patterns = tracker.get_patterns()
+    if patterns.per_topic:
+        plan = asyncio.run(tracker.generate_study_plan(patterns))
+        if plan:
+            console.print(f"\n[bold]Study Plan:[/bold]\n{plan}")
 
 
 @cli.command()
@@ -103,8 +134,58 @@ def report() -> None:
     generate_lifetime_report(tracker)
 
 
+@cli.command()
+def topics() -> None:
+    """Show available problem topics and problem counts."""
+    bank = ProblemBank()
+    counts = bank.get_topic_counts()
+    table = Table(title="Available Topics", show_header=True, header_style="bold")
+    table.add_column("Topic", style="cyan")
+    table.add_column("Problems", justify="right")
+    for topic_name in sorted(counts.keys()):
+        table.add_row(topic_name, str(counts[topic_name]))
+    console.print()
+    console.print(table)
+
+
+@cli.command()
+def history() -> None:
+    """Show recent session history."""
+    tracker = ProgressTracker()
+    sessions = tracker.get_recent_sessions(limit=10)
+    if not sessions:
+        console.print(
+            "[dim]No history yet. Run [bold]coding-coach start[/bold] to begin.[/dim]"
+        )
+        return
+    table = Table(title="Recent Sessions", show_header=True, header_style="bold")
+    table.add_column("ID", style="dim")
+    table.add_column("Date")
+    table.add_column("Duration")
+    table.add_column("Problems", justify="right")
+    table.add_column("Solved", justify="right")
+    for s in sessions:
+        dt = datetime.datetime.fromtimestamp(s.timestamp).strftime("%Y-%m-%d %H:%M")
+        mins, secs = divmod(s.duration_seconds, 60)
+        table.add_row(
+            s.id[:8],
+            dt,
+            f"{mins}m {secs}s",
+            str(s.problems_attempted),
+            str(s.problems_solved),
+        )
+    console.print()
+    console.print(table)
+
+
 async def _watch_session(solution_path: Path, orchestrator: Orchestrator) -> None:
-    watcher = SolutionWatcher(solution_path, on_change=orchestrator.on_file_change)
+    async def _safe_on_change(event: FileChangeEvent) -> None:
+        try:
+            await orchestrator.on_file_change(event)
+        except Exception as exc:
+            console.print(f"[yellow]Warning:[/yellow] Error handling save: {exc}")
+
+    watcher = SolutionWatcher(solution_path, on_change=_safe_on_change)
     try:
         await watcher.start()
         while not orchestrator.stop_requested:

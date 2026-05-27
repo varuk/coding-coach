@@ -264,4 +264,5 @@ class Orchestrator:
             test_results=self._test_results,
             status=self._state.value,
             complexity=self._complexity_cache,
+            elapsed_seconds=time.monotonic() - self._problem_start_time,
         )

@@ -17,9 +17,13 @@ STATUS_ICONS: dict[str, str] = {
 _SECTION_SEPARATOR: str = "\n---\n\n"
 
 
-def _format_problem_section(problem: Problem) -> str:
+def _format_problem_section(problem: Problem, elapsed_seconds: float | None = None) -> str:
     difficulty_badge = f"`{problem.difficulty.upper()}`"
     time_badge = f"`{problem.time_limit_minutes} min`"
+    if elapsed_seconds is not None:
+        elapsed_min = int(elapsed_seconds // 60)
+        remaining = max(0, problem.time_limit_minutes - elapsed_min)
+        time_badge += f"  **Elapsed:** `{elapsed_min}m`  **Remaining:** `{remaining}m`"
     return (
         f"# {problem.title}\n\n"
         f"**Difficulty:** {difficulty_badge}  **Topic:** `{problem.topic}`  "
@@ -72,9 +76,10 @@ def update_coach_md(
     test_results: str | None,
     status: str,
     complexity: ComplexityResult | None = None,
+    elapsed_seconds: float | None = None,
 ) -> None:
     sections = [
-        _format_problem_section(problem),
+        _format_problem_section(problem, elapsed_seconds=elapsed_seconds),
         _format_hints_section(hints),
         _format_results_section(test_results),
     ]

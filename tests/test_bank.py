@@ -156,6 +156,25 @@ def test_all_problems_have_hidden_and_visible_cases(problems: list[Problem]) -> 
         assert has_hidden, f"Problem {problem.id!r} has no hidden test cases"
 
 
+# --- get_topic_counts ---
+
+def test_get_topic_counts_returns_dict(bank: ProblemBank) -> None:
+    counts = bank.get_topic_counts()
+    assert isinstance(counts, dict)
+    assert all(isinstance(k, str) for k in counts)
+    assert all(isinstance(v, int) for v in counts.values())
+
+
+def test_get_topic_counts_sum_equals_total_problems(bank: ProblemBank) -> None:
+    counts = bank.get_topic_counts()
+    total = sum(counts.values())
+    assert total == len(bank.load_problems())
+
+
+def test_get_topic_counts_keys_match_get_topics(bank: ProblemBank) -> None:
+    assert set(bank.get_topic_counts().keys()) == set(bank.get_topics())
+
+
 # --- File path ---
 
 def test_problems_file_exists() -> None:

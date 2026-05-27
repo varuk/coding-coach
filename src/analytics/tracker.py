@@ -13,6 +13,7 @@ from src.coach.models import (
     Problem,
     ProblemResult,
     Session,
+    SessionSummary,
     TopicStats,
 )
 from src.problems.bank import ProblemBank
@@ -246,6 +247,23 @@ class ProgressTracker:
             return bank.select_problem(topic=topic, difficulty=None, exclude_ids=exclude)
         except ValueError:
             return None
+
+    def get_recent_sessions(self, limit: int = 10) -> list[SessionSummary]:
+        rows = self._connection.execute(
+            "SELECT id, timestamp, duration_seconds, problems_attempted, problems_solved "
+            "FROM sessions ORDER BY timestamp DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+        return [
+            SessionSummary(
+                id=row["id"],
+                timestamp=row["timestamp"],
+                duration_seconds=row["duration_seconds"],
+                problems_attempted=row["problems_attempted"],
+                problems_solved=row["problems_solved"],
+            )
+            for row in rows
+        ]
 
     # ── Single LLM call: end-of-session study plan ──────────────────────────
 

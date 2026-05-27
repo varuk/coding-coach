@@ -119,3 +119,12 @@ class PatternReport:
     weakest_topic: str | None
     most_hinted_topic: str | None
     avg_time_by_difficulty: dict[str, float]
+
+
+@dataclass
+class SessionSummary:
+    id: str
+    timestamp: int  # unix seconds
+    duration_seconds: int
+    problems_attempted: int
+    problems_solved: int

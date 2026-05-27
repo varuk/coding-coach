@@ -85,6 +85,12 @@ class ProblemBank:
         topics: set[str] = {problem.topic for problem in self._problems}
         return sorted(topics)
 
+    def get_topic_counts(self) -> dict[str, int]:
+        counts: dict[str, int] = {}
+        for problem in self._problems:
+            counts[problem.topic] = counts.get(problem.topic, 0) + 1
+        return counts
+
     def get_problem_by_id(self, problem_id: str) -> Problem | None:
         return next((p for p in self._problems if p.id == problem_id), None)
 

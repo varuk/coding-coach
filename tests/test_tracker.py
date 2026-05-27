@@ -221,3 +221,63 @@ class TestStudyPlan:
             result = asyncio.run(tracker.generate_study_plan(report))
 
         assert result is None
+
+
+class TestGetRecentSessions:
+    def test_empty_db_returns_empty_list(self, tracker: ProgressTracker) -> None:
+        assert tracker.get_recent_sessions() == []
+
+    def test_returns_sessions_most_recent_first(self, tracker: ProgressTracker) -> None:
+        session_a = Session(
+            id="aaa111",
+            timestamp=datetime.datetime(2025, 1, 1),
+            problems_attempted=[],
+            total_time=datetime.timedelta(minutes=10),
+            weakness_areas={},
+        )
+        session_b = Session(
+            id="bbb222",
+            timestamp=datetime.datetime(2025, 1, 2),
+            problems_attempted=[],
+            total_time=datetime.timedelta(minutes=20),
+            weakness_areas={},
+        )
+        tracker.record_session(session_a)
+        tracker.record_session(session_b)
+
+        summaries = tracker.get_recent_sessions(limit=10)
+        assert len(summaries) == 2
+        assert summaries[0].id == "bbb222"
+        assert summaries[1].id == "aaa111"
+
+    def test_limit_is_respected(self, tracker: ProgressTracker) -> None:
+        for i in range(5):
+            session = Session(
+                id=f"sess{i:04d}",
+                timestamp=datetime.datetime(2025, 1, i + 1),
+                problems_attempted=[],
+                total_time=datetime.timedelta(minutes=i + 1),
+                weakness_areas={},
+            )
+            tracker.record_session(session)
+
+        summaries = tracker.get_recent_sessions(limit=3)
+        assert len(summaries) == 3
+
+    def test_summary_fields_populated(self, tracker: ProgressTracker) -> None:
+        session = Session(
+            id="xyz999",
+            timestamp=datetime.datetime(2025, 6, 15, 12, 0),
+            problems_attempted=[],
+            total_time=datetime.timedelta(minutes=30),
+            weakness_areas={},
+        )
+        tracker.record_session(session)
+
+        summaries = tracker.get_recent_sessions(limit=1)
+        assert len(summaries) == 1
+        s = summaries[0]
+        assert s.id == "xyz999"
+        assert s.duration_seconds == 1800
+        assert s.problems_attempted == 0
+        assert s.problems_solved == 0
