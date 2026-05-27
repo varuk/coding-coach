@@ -2,7 +2,7 @@
 
 > An AI-powered coding-interview coach that lives in your editor. Practice problems in your own IDE while a Socratic hint engine, a sandboxed test runner, and a Big-O analyzer coach you through each one — without ever spoiling the answer.
 
-[![CI](https://github.com/varadkabade/coding-coach/actions/workflows/ci.yml/badge.svg)](https://github.com/varadkabade/coding-coach/actions/workflows/ci.yml)
+[![CI](https://github.com/varuk/coding-coach/actions/workflows/ci.yml/badge.svg)](https://github.com/varuk/coding-coach/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -21,7 +21,7 @@ calls are explicit-only and prompt-cached, and analytics never touch the model.
 ```bash
 pip install coding-coach          # from PyPI (once published)
 # or, for local development:
-git clone https://github.com/varadkabade/coding-coach && cd coding-coach
+git clone https://github.com/varuk/coding-coach && cd coding-coach
 pip install -e ".[dev]"
 ```
 

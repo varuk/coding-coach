@@ -39,8 +39,8 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/varadkabade/coding-coach"
-Repository = "https://github.com/varadkabade/coding-coach"
+Homepage = "https://github.com/varuk/coding-coach"
+Repository = "https://github.com/varuk/coding-coach"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
