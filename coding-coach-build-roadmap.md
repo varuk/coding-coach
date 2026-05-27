@@ -897,35 +897,162 @@ call generate_study_plan when there's at least one recorded attempt.
 ---
 
 ## Phase 9: Expand problem bank
-**Goal:** Go from 5 problems to 50+ with AI-generated problems as a bonus feature.
-**Time:** ~3 hours
+**Goal:** Grow the bank from 5 problems to 50+ across the canonical 7 topics, every problem
+schema-valid, every topic spanning easy→hard, and every expected output proven correct by a
+reference solution run through the real verifier in CI.
+**Time:** ~20–40 hours (authoring 45 verified problems is the bulk; the 3h original estimate
+was wrong). Plan in topic batches with a verify→review→commit cadence per batch.
+**Status:** ✅ COMPLETED — 50 problems across 7 topics, 277 tests green
+
+### Pre-implementation decisions (resolved in design review)
+
+These resolve gaps found auditing the original Phase 9 sketch against the actual code/data
+model and against the features built in Phases 5–8. The original four-bullet task list
+referenced display-style topic buckets, an unsupported graph type, a circular validation
+story, and a generator — several of which would corrupt earlier-phase features.
+
+1. **AI generator is OUT OF SCOPE this phase.** No `problems/generator.py`, no
+   `generated_problems.json`, no new Anthropic SDK call. Phase 9 touches **zero** SDK code, so
+   `TOKEN_EFFICIENCY.md` and the `claude-api` skill do not apply to the implementation.
+   (Deferred deliberately — revisit as its own phase if infinite-practice generation becomes a
+   goal. The generator's only real value, validating generated outputs, is replaced here by the
+   reference-solution CI harness in decision #6, which we need for hand-authored problems anyway.)
+
+2. **Canonical 7 kebab-case topics only** (single source of truth, matches
+   `.claude/skills/add-problem/SKILL.md`): `arrays`, `linked-lists`, `trees`, `graphs`,
+   `dynamic-programming`, `stacks-queues`, `sorting-searching`. The original display buckets
+   are mapped, not used as data: "Arrays & Strings" → `arrays` (there is **no** `strings`
+   topic); "Trees & Graphs" **splits** into distinct `trees` and `graphs` topics so Phase 7
+   analytics (`GROUP BY topic`) and weakness detection stay granular. Human-friendly labels
+   ("Trees & Graphs") belong in a display-name map in the Rich layer (`reporter.py` / the
+   `topics` command), **never** in the `topic` field.
+
+3. **Per-topic difficulty coverage is MANDATORY.** The bank is currently 4 easy + 1 medium,
+   **zero hard**. Phase 7's `recommend_problems` bumps difficulty on >80% solve rate and calls
+   `select_problem(topic, difficulty="hard")`, which **raises `ValueError`** when no problem
+   exists at that tier (`bank.py` `select_problem`). Every topic must therefore have at least
+   one `easy`, one `medium`, and one `hard` problem.
+
+4. **Harden selection so a missing tier never crashes.** In `recommend_problems`
+   (`analytics/tracker.py`), when a bumped difficulty has no candidate, fall back to the
+   nearest available tier (or the unbumped tier) rather than letting `select_problem` raise.
+   Keep `select_problem`'s `ValueError` for the genuinely-empty-topic case; callers must not
+   reach it via the difficulty bump.
+
+5. **Graph support — most shapes need NO new verifier type.** Correcting the "graphs are
+   unsupported" assumption: `runner.py` `_build_harness` embeds inputs as Python literals and
+   passes any param **not** in `param_types` straight through, and JSON round-trips nested
+   lists fine. So:
+   - Adjacency list → `list[list[int]]` (node `i`'s neighbors at index `i`). **No type.**
+   - Edge list / `n` + edges → `int` + `list[list[int]]`. **No type.**
+   - 2D grid / matrix → `list[list[int|str]]`. **No type.**
+   - Object graph (`Node` with `.neighbors`, e.g. clone-graph) → register **`GraphNode`** in
+     `verifier/type_registry.py`. Build this only because we author clone-graph-style problems.
+
+6. **Reference-solution CI harness replaces the generator's validation (CORE TASK).** Starter
+   code is just a signature with `pass`, so expected outputs can only be proven by running a
+   *correct solution* through the verifier. Phase 5 already found two expected-output bugs in
+   just 5 problems; with 45 new problems, bugs are a certainty without automation. Maintain
+   reference solutions in **tests only** (never shipped in `problems.json`); a CI test runs each
+   through `verifier.run_tests` and asserts `failed == 0 and error is None`.
+
+7. **Single `problems.json` file** (matches the add-problem skill's append workflow). No
+   per-topic file split this phase; defer if the file becomes unwieldy.
+
+8. **No new `problem-design` skill — extend `add-problem` instead.** `add-problem` already
+   documents the schema + validation; a second skill invites drift (the topic list already
+   drifts between skill and data). Fold all Phase 9 guidance into `add-problem`.
+
+### Problem count targets (sum = 45 new → 50 total; each topic spans easy→hard)
+
+| topic | total | new |
+|---|---|---|
+| `arrays` (incl. strings) | 9 | 8 |
+| `linked-lists` | 7 | 6 |
+| `trees` | 7 | 6 |
+| `graphs` | 7 | 7 |
+| `dynamic-programming` | 8 | 7 |
+| `stacks-queues` | 6 | 5 |
+| `sorting-searching` | 6 | 6 |
+| **total** | **50** | **45** |
 
 ### Tasks
 
-- [ ] Add 45 more problems manually (9 per topic):
-  - Arrays & Strings: 10 problems (easy → hard)
-  - Linked Lists: 8 problems
-  - Trees & Graphs: 10 problems
-  - Dynamic Programming: 9 problems
-  - Stacks & Queues: 6 problems
-  - Sorting & Searching: 7 problems
-- [ ] For each problem: description, starter code, 10+ test cases, 3 hints
-- [ ] BONUS — AI problem generator (`problems/generator.py`):
-  - `generate_problem(topic, difficulty)` → uses Claude to create a new problem
-  - Validates: generated test cases actually work, starter code compiles
-  - Stores generated problems in a separate `generated_problems.json`
-- [ ] Create Claude Code skill `.claude/skills/problem-design/SKILL.md`:
-  ```
-  When creating coding problems, ensure:
-  - Clear problem statement with 2 examples
-  - Edge cases in test suite (empty, single, max size)
-  - 3 graduated hints following Socratic method
-  - Starter code with type hints
-  ```
-- [ ] Commit: "feat: expanded problem bank (50+ problems) and AI generator"
+**A. Verifier readiness (do FIRST — touches sandbox/IO → `/security-review` mandatory)**
+- [ ] If clone-graph-style problems are in scope (recommended), add a `GraphNode` entry to
+  `src/verifier/type_registry.py` (mirror the `TreeNode` `TypeSpec` shape):
+  - `class_code`: `class GraphNode` with `__init__(self, val=0, neighbors=None)`
+  - `builder_code` `_build_GraphNode(adj)`: build nodes from an adjacency list, wire
+    `.neighbors`, return node 0 (BFS style, like `_build_TreeNode`)
+  - `serializer_code` `_serialize_GraphNode(node)`: BFS back to an adjacency list with stable
+    node ordering so comparison is deterministic
+- [ ] Add a `GraphNode` correct/wrong case to `TestRunTestsComplexTypes` in `tests/test_verifier.py`
+- [ ] Add a `list[list[int]]` pass-through test to `tests/test_verifier.py` (grids/adjacency
+  lists currently work but are untested — lock the behavior in)
+- [ ] Verify `_compare_outputs` (`runner.py`) handles every new output shape. Its `unordered`
+  path only `sorted()`s a flat list. Prefer authoring deterministic output ordering; extend
+  `_compare_outputs` with a canonical recursive sort **only if** a needed problem has genuinely
+  doubly-unordered output (e.g. list-of-lists where inner order also varies)
+- [ ] Respect sandbox limits (`sandbox.py`: 5s timeout, 256 MB, Python ~1000-frame recursion).
+  Cap test-case input sizes; prefer iterative reference solutions for deep inputs. No sandbox
+  code change expected — document this as an authoring constraint in the `add-problem` skill
+
+**B. Reference-solution correctness harness (build BEFORE bulk authoring)**
+- [ ] Add `tests/reference_solutions.py` (or a `tests/reference_solutions/` dir): a mapping of
+  `problem_id → reference solution source string`. Not shipped in `problems.json`
+- [ ] Add `tests/test_problem_correctness.py`: for every problem in the bank, look up its
+  reference solution and assert `run_tests(reference, problem).failed == 0 and .error is None`.
+  Fail loudly if a problem has no reference solution (forces coverage)
+
+**C. Convert `tests/test_bank.py` from hardcoded counts to invariants**
+- [ ] Remove "exactly 5 problems" and the 5 hardcoded IDs. Assert, for *every* problem:
+  - unique kebab-case `id`; `topic` in the canonical 7; `difficulty` in `{easy, medium, hard}`
+  - exactly 3 hints with levels `NUDGE`, `TECHNIQUE`, `PSEUDOCODE` in order
+  - ≥8 test cases including ≥1 visible and ≥1 hidden
+  - non-empty `optimal_time_complexity` and `optimal_space_complexity`
+  - `starter_code` parses via `ast` and exposes exactly one top-level function
+  - every `param_types` value is a registered type and names a real signature param;
+    `return_type` is `None` or a registered type
+- [ ] Add a per-topic tier-coverage test: each topic has ≥1 easy, ≥1 medium, ≥1 hard
+
+**D. Author the 45 new problems (50 total), in topic batches**
+- [ ] Per problem, follow `.claude/skills/add-problem/SKILL.md`: description with ≥2 examples;
+  starter code (signature + any `param_types` class); ≥8 test cases (visible + hidden, with
+  edge cases: empty / single / max-size / negatives / duplicates); 3 graduated Socratic hints;
+  `optimal_time_complexity` + `optimal_space_complexity`; plus a reference solution added to the
+  task-B fixture
+- [ ] Per-batch cadence: author topic → add reference solutions →
+  `pytest tests/test_problem_correctness.py tests/test_bank.py` green → `/code-review` →
+  `/security-review` if the verifier was touched → commit
+
+**E. Skill consolidation (no new skill)**
+- [ ] Update `.claude/skills/add-problem/SKILL.md`: add the graph/grid representation
+  conventions (decision #5), the per-topic difficulty-coverage rule, the
+  input-size/recursion caveats, and the reference-solution test requirement. Do **not** create
+  `problem-design/SKILL.md`
+
+**F. Wrap up**
+- [ ] Commit: "feat: expanded problem bank to 50+ verified problems across 7 topics"
+
+### Claude Code prompt
+```
+Expand the coding-coach problem bank from 5 to 50+ problems across the canonical 7 kebab
+topics (arrays, linked-lists, trees, graphs, dynamic-programming, stacks-queues,
+sorting-searching). No AI generator this phase. First, verifier readiness: add a GraphNode
+type to type_registry.py for clone-graph-style problems (adjacency lists and 2D grids are
+plain list[list[int]] and need NO type). Then build a reference-solution CI harness
+(tests/test_problem_correctness.py) that runs a correct solution for every problem through
+verifier.run_tests and asserts all pass — this is how we guarantee hand-authored expected
+outputs are correct. Convert tests/test_bank.py from hardcoded counts to per-problem
+invariants plus per-topic easy/medium/hard coverage. Harden recommend_problems so a missing
+difficulty tier falls back instead of raising ValueError. Then author problems in topic
+batches, each batch verified by the correctness harness before committing.
+```
 
 ### Milestone
-✅ 50+ problems across 6 topics, with an AI generator for infinite practice.
+✅ 50+ problems across all 7 canonical topics, each spanning easy→hard, with a CI harness that
+proves every problem's expected outputs are correct and the adaptive-difficulty path never
+crashes on a missing tier.
 
 ---
 
@@ -994,7 +1121,7 @@ call generate_study_plan when there's at least one recorded attempt.
 ## Claude Code skills to create
 
 ```
-.claude/skills/problem-design/SKILL.md   # How to design good problems (Phase 9)
+.claude/skills/add-problem/SKILL.md      # How to design good problems (extended in Phase 9; no separate problem-design skill)
 .claude/skills/debugging/SKILL.md        # How to debug the agent (Phase 3)
 ```
 

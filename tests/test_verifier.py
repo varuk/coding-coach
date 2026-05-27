@@ -2,10 +2,85 @@ from __future__ import annotations
 
 import pytest
 
-from src.coach.models import TestResults
+from src.coach.models import Hint, Problem, TestCase
 from src.problems.bank import ProblemBank
 from src.verifier.runner import _build_harness, _extract_function_name, run_tests
 from src.verifier.sandbox import execute_code
+
+
+def _make_graph_problem() -> Problem:
+    """Inline clone-graph problem fixture (independent of the bank)."""
+    return Problem(
+        id="test-clone-graph",
+        title="Clone Graph",
+        topic="graphs",
+        difficulty="medium",
+        description="Clone a graph.",
+        starter_code="def cloneGraph(node): pass",
+        time_limit_minutes=20,
+        hints=[
+            Hint(level="NUDGE", text="Think about BFS."),
+            Hint(level="TECHNIQUE", text="Use a hash map."),
+            Hint(level="PSEUDOCODE", text="1. BFS\n2. Clone"),
+        ],
+        param_types={"node": "GraphNode"},
+        return_type="GraphNode",
+        test_cases=[
+            # 2-node cycle: node 1 <-> node 2; adj[0]=[2], adj[1]=[1]
+            TestCase(
+                input={"node": [[2], [1]]},
+                expected_output=[[1], [0]],
+                is_hidden=False,
+                description="Two-node cycle",
+            ),
+            # 4-node cycle: 1-2-3-4-1
+            TestCase(
+                input={"node": [[2], [1, 3], [2, 4], [3]]},
+                expected_output=[[1], [0, 2], [1, 3], [2]],
+                is_hidden=False,
+                description="Four-node path",
+            ),
+            # Single node, no neighbors
+            TestCase(
+                input={"node": [[]]},
+                expected_output=[[]],
+                is_hidden=True,
+                description="Single node",
+            ),
+        ],
+    )
+
+
+def _make_adjacency_list_problem() -> Problem:
+    """Inline problem: count nodes from adjacency list (list[list[int]], no custom type)."""
+    return Problem(
+        id="test-count-nodes",
+        title="Count Nodes",
+        topic="graphs",
+        difficulty="easy",
+        description="Return the number of nodes.",
+        starter_code="def count_nodes(graph): pass",
+        time_limit_minutes=10,
+        hints=[
+            Hint(level="NUDGE", text="Count."),
+            Hint(level="TECHNIQUE", text="len()."),
+            Hint(level="PSEUDOCODE", text="1. return len(graph)"),
+        ],
+        test_cases=[
+            TestCase(
+                input={"graph": [[1, 2], [0, 2], [0, 1]]},
+                expected_output=3,
+                is_hidden=False,
+                description="Three nodes",
+            ),
+            TestCase(
+                input={"graph": []},
+                expected_output=0,
+                is_hidden=False,
+                description="Empty graph",
+            ),
+        ],
+    )
 
 
 # ─── Fixtures ────────────────────────────────────────────────────────────────
@@ -13,17 +88,17 @@ from src.verifier.sandbox import execute_code
 
 @pytest.fixture()
 def two_sum_problem():
-    return ProblemBank().select_problem(topic="arrays", difficulty="easy")
+    return ProblemBank().get_problem_by_id("two-sum")
 
 
 @pytest.fixture()
 def linked_list_problem():
-    return ProblemBank().select_problem(topic="linked-lists")
+    return ProblemBank().get_problem_by_id("reverse-linked-list")
 
 
 @pytest.fixture()
 def tree_problem():
-    return ProblemBank().select_problem(topic="trees")
+    return ProblemBank().get_problem_by_id("max-depth-binary-tree")
 
 
 # ─── Sandbox ─────────────────────────────────────────────────────────────────
@@ -180,6 +255,13 @@ class TestRunTestsPlain:
         assert results.error is None
         assert results.failed == 0
 
+    def test_list_of_lists_passthrough(self) -> None:
+        problem = _make_adjacency_list_problem()
+        solution = "def count_nodes(graph): return len(graph)"
+        results = run_tests(solution, problem)
+        assert results.error is None
+        assert results.failed == 0
+
 
 # ─── RunTests — complex types ─────────────────────────────────────────────────
 
@@ -270,6 +352,50 @@ class TestRunTestsComplexTypes:
             r for r in results.tests if r.test_case.input.get("root") == []
         )
         assert empty_case.passed
+
+    def test_graphnode_correct_solution_all_pass(self) -> None:
+        problem = _make_graph_problem()
+        solution = (
+            "from collections import deque\n"
+            "\n"
+            "class GraphNode:\n"
+            "    def __init__(self, val=0, neighbors=None):\n"
+            "        self.val = val\n"
+            "        self.neighbors = neighbors if neighbors is not None else []\n"
+            "\n"
+            "def cloneGraph(node):\n"
+            "    if node is None:\n"
+            "        return None\n"
+            "    clones = {}\n"
+            "    queue = deque([node])\n"
+            "    clones[node.val] = GraphNode(node.val)\n"
+            "    while queue:\n"
+            "        curr = queue.popleft()\n"
+            "        for nb in curr.neighbors:\n"
+            "            if nb.val not in clones:\n"
+            "                clones[nb.val] = GraphNode(nb.val)\n"
+            "                queue.append(nb)\n"
+            "            clones[curr.val].neighbors.append(clones[nb.val])\n"
+            "    return clones[node.val]\n"
+        )
+        results = run_tests(solution, problem)
+        assert results.error is None
+        assert results.failed == 0
+
+    def test_graphnode_wrong_solution_fails(self) -> None:
+        problem = _make_graph_problem()
+        # Returns None for all inputs — all non-empty test cases should fail
+        solution = (
+            "class GraphNode:\n"
+            "    def __init__(self, val=0, neighbors=None):\n"
+            "        self.val = val\n"
+            "        self.neighbors = neighbors if neighbors is not None else []\n"
+            "\n"
+            "def cloneGraph(node):\n"
+            "    return None\n"
+        )
+        results = run_tests(solution, problem)
+        assert results.failed > 0
 
 
 # ─── BuildHarness ─────────────────────────────────────────────────────────────

@@ -87,6 +87,44 @@ def _serialize_TreeNode(root):
     return result
 """
 
+_GRAPHNODE_CLASS = """\
+class GraphNode:
+    def __init__(self, val: int = 0, neighbors=None) -> None:
+        self.val = val
+        self.neighbors = neighbors if neighbors is not None else []
+"""
+
+_GRAPHNODE_BUILDER = """\
+def _build_GraphNode(adj):
+    if not adj:
+        return None
+    nodes = [GraphNode(val=i + 1) for i in range(len(adj))]
+    for i, neighbor_vals in enumerate(adj):
+        nodes[i].neighbors = [nodes[v - 1] for v in neighbor_vals]
+    return nodes[0]
+"""
+
+_GRAPHNODE_SERIALIZER = """\
+def _serialize_GraphNode(node):
+    if node is None:
+        return []
+    from collections import deque as _deque
+    visited = {}
+    queue = _deque([node])
+    visited[node.val] = node
+    order = []
+    while queue:
+        n = queue.popleft()
+        order.append(n)
+        for nb in n.neighbors:
+            if nb.val not in visited:
+                visited[nb.val] = nb
+                queue.append(nb)
+    order.sort(key=lambda n: n.val)
+    index_map = {n.val: i for i, n in enumerate(order)}
+    return [sorted(index_map[nb.val] for nb in n.neighbors) for n in order]
+"""
+
 TYPE_REGISTRY: dict[str, TypeSpec] = {
     "ListNode": TypeSpec(
         class_code=_LISTNODE_CLASS,
@@ -97,5 +135,10 @@ TYPE_REGISTRY: dict[str, TypeSpec] = {
         class_code=_TREENODE_CLASS,
         builder_code=_TREENODE_BUILDER,
         serializer_code=_TREENODE_SERIALIZER,
+    ),
+    "GraphNode": TypeSpec(
+        class_code=_GRAPHNODE_CLASS,
+        builder_code=_GRAPHNODE_BUILDER,
+        serializer_code=_GRAPHNODE_SERIALIZER,
     ),
 }

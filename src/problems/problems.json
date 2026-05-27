@@ -778,5 +778,4611 @@
     ],
     "optimal_time_complexity": "O(n)",
     "optimal_space_complexity": "O(1)"
+  },
+  {
+    "id": "best-time-to-buy-sell-stock",
+    "title": "Best Time to Buy and Sell Stock",
+    "topic": "arrays",
+    "difficulty": "easy",
+    "description": "You are given an array `prices` where `prices[i]` is the price of a given stock on the `i`th day.\n\nReturn the maximum profit you can achieve from this transaction. If you cannot achieve any profit, return `0`.\n\nYou may only complete at most one transaction (i.e., buy one and sell one share of the stock).\n\nExample 1:\nInput: prices = [7,1,5,3,6,4]\nOutput: 5\nExplanation: Buy on day 2 (price=1) and sell on day 5 (price=6), profit = 6-1 = 5.\n\nExample 2:\nInput: prices = [7,6,4,3,1]\nOutput: 0\nExplanation: In this case, no transactions are done.",
+    "starter_code": "def max_profit(prices: list[int]) -> int:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(1)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "What information do you need to track as you scan through the prices? Think about what makes a transaction profitable."
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Track the minimum price seen so far as you iterate. At each day, the best profit you could make selling today is `current_price - min_so_far`."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Initialize min_price = infinity, max_profit = 0\n2. For each price in prices:\n   a. Update min_price = min(min_price, price)\n   b. Update max_profit = max(max_profit, price - min_price)\n3. Return max_profit"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "prices": [7, 1, 5, 3, 6, 4]
+        },
+        "expected_output": 5,
+        "is_hidden": false,
+        "description": "Buy at 1, sell at 6"
+      },
+      {
+        "input": {
+          "prices": [7, 6, 4, 3, 1]
+        },
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "Strictly decreasing prices"
+      },
+      {
+        "input": {
+          "prices": [1, 2]
+        },
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Minimal profit"
+      },
+      {
+        "input": {
+          "prices": [2, 4, 1]
+        },
+        "expected_output": 2,
+        "is_hidden": false,
+        "description": "Buy at 2, sell at 4"
+      },
+      {
+        "input": {
+          "prices": [1]
+        },
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "Single element"
+      },
+      {
+        "input": {
+          "prices": [3, 3, 3, 3]
+        },
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "All same prices"
+      },
+      {
+        "input": {
+          "prices": [1, 2, 3, 4, 5]
+        },
+        "expected_output": 4,
+        "is_hidden": true,
+        "description": "Strictly increasing"
+      },
+      {
+        "input": {
+          "prices": [5, 4, 3, 2, 1]
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "description": "Strictly decreasing"
+      },
+      {
+        "input": {
+          "prices": [2, 1, 4]
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "description": "Buy at 1, sell at 4"
+      },
+      {
+        "input": {
+          "prices": [3, 1, 4, 1, 5, 9, 2, 6]
+        },
+        "expected_output": 8,
+        "is_hidden": true,
+        "description": "Buy at 1, sell at 9"
+      }
+    ]
+  },
+  {
+    "id": "contains-duplicate",
+    "title": "Contains Duplicate",
+    "topic": "arrays",
+    "difficulty": "easy",
+    "description": "Given an integer array `nums`, return `true` if any value appears at least twice in the array, and return `false` if every element is distinct.\n\nExample 1:\nInput: nums = [1,2,3,1]\nOutput: true\n\nExample 2:\nInput: nums = [1,2,3,4]\nOutput: false\n\nExample 3:\nInput: nums = [1,1,1,3,3,4,3,2,4,2]\nOutput: true",
+    "starter_code": "def contains_duplicate(nums: list[int]) -> bool:\n    pass",
+    "time_limit_minutes": 15,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(n)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "What data structure allows you to check in O(1) whether you've already seen a value?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Use a hash set. As you iterate, check if the current number is already in the set. If yes, you found a duplicate. If no, add it to the set."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Initialize an empty set\n2. For each num in nums:\n   a. If num is in the set, return True\n   b. Add num to the set\n3. Return False"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "nums": [1, 2, 3, 1]
+        },
+        "expected_output": true,
+        "is_hidden": false,
+        "description": "Duplicate at end"
+      },
+      {
+        "input": {
+          "nums": [1, 2, 3, 4]
+        },
+        "expected_output": false,
+        "is_hidden": false,
+        "description": "All distinct"
+      },
+      {
+        "input": {
+          "nums": [1, 1, 1, 3, 3, 4, 3, 2, 4, 2]
+        },
+        "expected_output": true,
+        "is_hidden": false,
+        "description": "Multiple duplicates"
+      },
+      {
+        "input": {
+          "nums": [1]
+        },
+        "expected_output": false,
+        "is_hidden": false,
+        "description": "Single element"
+      },
+      {
+        "input": {
+          "nums": []
+        },
+        "expected_output": false,
+        "is_hidden": false,
+        "description": "Empty array"
+      },
+      {
+        "input": {
+          "nums": [1, 2]
+        },
+        "expected_output": false,
+        "is_hidden": false,
+        "description": "Two distinct elements"
+      },
+      {
+        "input": {
+          "nums": [1, 1]
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Minimal duplicate"
+      },
+      {
+        "input": {
+          "nums": [0, -1, -1]
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Negatives"
+      },
+      {
+        "input": {
+          "nums": [2147483647, -2147483648, 2147483647]
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Large values"
+      },
+      {
+        "input": {
+          "nums": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "description": "No duplicates"
+      },
+      {
+        "input": {
+          "nums": [1, 2, 3, 4, 5, 1]
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Duplicate far apart"
+      }
+    ]
+  },
+  {
+    "id": "maximum-subarray",
+    "title": "Maximum Subarray",
+    "topic": "arrays",
+    "difficulty": "medium",
+    "description": "Given an integer array `nums`, find the subarray with the largest sum, and return its sum.\n\nA subarray is a contiguous part of an array.\n\nExample 1:\nInput: nums = [-2,1,-3,4,-1,2,1,-5,4]\nOutput: 6\nExplanation: The subarray [4,-1,2,1] has the largest sum = 6.\n\nExample 2:\nInput: nums = [1]\nOutput: 1\n\nExample 3:\nInput: nums = [5,4,-1,7,8]\nOutput: 23",
+    "starter_code": "def max_subarray(nums: list[int]) -> int:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(1)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "At each position, you have a choice: extend the current subarray or start a new one. When would it make sense to start fresh?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Kadane's algorithm: track `current_sum` (best sum ending at current position) and `max_sum` (best seen so far). At each element, `current_sum = max(num, current_sum + num)`."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Initialize current_sum = nums[0], max_sum = nums[0]\n2. For each num in nums[1:]:\n   a. current_sum = max(num, current_sum + num)\n   b. max_sum = max(max_sum, current_sum)\n3. Return max_sum"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "nums": [-2, 1, -3, 4, -1, 2, 1, -5, 4]
+        },
+        "expected_output": 6,
+        "is_hidden": false,
+        "description": "Standard example"
+      },
+      {
+        "input": {
+          "nums": [1]
+        },
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Single element"
+      },
+      {
+        "input": {
+          "nums": [5, 4, -1, 7, 8]
+        },
+        "expected_output": 23,
+        "is_hidden": false,
+        "description": "Entire array"
+      },
+      {
+        "input": {
+          "nums": [-1, -2, -3]
+        },
+        "expected_output": -1,
+        "is_hidden": false,
+        "description": "All negative"
+      },
+      {
+        "input": {
+          "nums": [1, 2, 3, 4, 5]
+        },
+        "expected_output": 15,
+        "is_hidden": false,
+        "description": "All positive"
+      },
+      {
+        "input": {
+          "nums": [-2, -1]
+        },
+        "expected_output": -1,
+        "is_hidden": true,
+        "description": "Two negatives"
+      },
+      {
+        "input": {
+          "nums": [1, -1, 1, -1, 1]
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Alternating"
+      },
+      {
+        "input": {
+          "nums": [8, -19, 5, -4, 20]
+        },
+        "expected_output": 21,
+        "is_hidden": true,
+        "description": "Mixed"
+      },
+      {
+        "input": {
+          "nums": [-5, 4, -3, 4, -5]
+        },
+        "expected_output": 5,
+        "is_hidden": true,
+        "description": "Subarray [4,-3,4]"
+      },
+      {
+        "input": {
+          "nums": [2, -1, 2, -1, 2, -1, 2]
+        },
+        "expected_output": 5,
+        "is_hidden": true,
+        "description": "Alternating pattern, full array"
+      }
+    ]
+  },
+  {
+    "id": "product-of-array-except-self",
+    "title": "Product of Array Except Self",
+    "topic": "arrays",
+    "difficulty": "medium",
+    "description": "Given an integer array `nums`, return an array `answer` such that `answer[i]` is equal to the product of all the elements of `nums` except `nums[i]`.\n\nThe product of any prefix or suffix of `nums` is guaranteed to fit in a 32-bit integer.\n\nYou must write an algorithm that runs in O(n) time and without using the division operation.\n\nExample 1:\nInput: nums = [1,2,3,4]\nOutput: [24,12,8,6]\n\nExample 2:\nInput: nums = [-1,1,0,-3,3]\nOutput: [0,0,9,0,0]",
+    "starter_code": "def product_except_self(nums: list[int]) -> list[int]:\n    pass",
+    "time_limit_minutes": 25,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(1)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "For each position, you need the product of everything to its left and everything to its right. How could you compute these separately?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Build a prefix products array (products of all elements before index i) and a suffix products array (products of all elements after index i). The answer at each index is prefix[i] * suffix[i]."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Build prefix array: prefix[i] = product of nums[0..i-1]\n2. Build suffix array: suffix[i] = product of nums[i+1..n-1]\n3. answer[i] = prefix[i] * suffix[i]\n4. Optimize: compute prefix in-place into answer, then multiply by suffix on a second pass"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "nums": [1, 2, 3, 4]
+        },
+        "expected_output": [24, 12, 8, 6],
+        "is_hidden": false,
+        "description": "Standard example"
+      },
+      {
+        "input": {
+          "nums": [-1, 1, 0, -3, 3]
+        },
+        "expected_output": [0, 0, 9, 0, 0],
+        "is_hidden": false,
+        "description": "Contains zero"
+      },
+      {
+        "input": {
+          "nums": [1, 1]
+        },
+        "expected_output": [1, 1],
+        "is_hidden": false,
+        "description": "Minimal"
+      },
+      {
+        "input": {
+          "nums": [2, 3, 4, 5]
+        },
+        "expected_output": [60, 40, 30, 24],
+        "is_hidden": false,
+        "description": "All positive"
+      },
+      {
+        "input": {
+          "nums": [0, 0]
+        },
+        "expected_output": [0, 0],
+        "is_hidden": true,
+        "description": "Two zeros"
+      },
+      {
+        "input": {
+          "nums": [1, 0]
+        },
+        "expected_output": [0, 1],
+        "is_hidden": true,
+        "description": "One zero"
+      },
+      {
+        "input": {
+          "nums": [-1, -1, -1, -1]
+        },
+        "expected_output": [-1, -1, -1, -1],
+        "is_hidden": true,
+        "description": "All negative"
+      },
+      {
+        "input": {
+          "nums": [5, 1, 1, 1, 1]
+        },
+        "expected_output": [1, 5, 5, 5, 5],
+        "is_hidden": true,
+        "description": "One large, rest ones"
+      },
+      {
+        "input": {
+          "nums": [2, 2, 2, 2, 2]
+        },
+        "expected_output": [16, 16, 16, 16, 16],
+        "is_hidden": true,
+        "description": "All same"
+      },
+      {
+        "input": {
+          "nums": [1, 2, 0, 4]
+        },
+        "expected_output": [0, 0, 8, 0],
+        "is_hidden": true,
+        "description": "Zero in middle"
+      }
+    ]
+  },
+  {
+    "id": "3sum",
+    "title": "3Sum",
+    "topic": "arrays",
+    "difficulty": "medium",
+    "description": "Given an integer array `nums`, return all the triplets `[nums[i], nums[j], nums[k]]` such that `i != j`, `i != k`, `j != k`, and `nums[i] + nums[j] + nums[k] == 0`.\n\nThe solution set must not contain duplicate triplets. Each triplet must be returned in non-decreasing order, and the list of triplets must also be sorted in non-decreasing order.\n\nExample 1:\nInput: nums = [-1,0,1,2,-1,-4]\nOutput: [[-1,-1,2],[-1,0,1]]\n\nExample 2:\nInput: nums = [0,1,1]\nOutput: []\n\nExample 3:\nInput: nums = [0,0,0]\nOutput: [[0,0,0]]",
+    "starter_code": "def three_sum(nums: list[int]) -> list[list[int]]:\n    pass",
+    "time_limit_minutes": 25,
+    "optimal_time_complexity": "O(n^2)",
+    "optimal_space_complexity": "O(n)",
+    "unordered_output": false,
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "A brute-force O(n³) solution checks all combinations. Can sorting the array help you skip redundant work or use two pointers?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Sort the array. For each index i, use two pointers (left=i+1, right=n-1) to find pairs that sum to -nums[i]. Skip duplicates at each step."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Sort nums\n2. For i in range(len(nums) - 2):\n   a. Skip if nums[i] == nums[i-1] (duplicate)\n   b. Set left = i+1, right = len(nums)-1\n   c. While left < right:\n      - If sum == 0: add triplet, advance both pointers, skip duplicates\n      - If sum < 0: left++\n      - If sum > 0: right--\n3. Return result"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "nums": [-1, 0, 1, 2, -1, -4]
+        },
+        "expected_output": [[-1, -1, 2], [-1, 0, 1]],
+        "is_hidden": false,
+        "description": "Standard example"
+      },
+      {
+        "input": {
+          "nums": [0, 1, 1]
+        },
+        "expected_output": [],
+        "is_hidden": false,
+        "description": "No zero-sum triplet"
+      },
+      {
+        "input": {
+          "nums": [0, 0, 0]
+        },
+        "expected_output": [[0, 0, 0]],
+        "is_hidden": false,
+        "description": "All zeros"
+      },
+      {
+        "input": {
+          "nums": []
+        },
+        "expected_output": [],
+        "is_hidden": false,
+        "description": "Empty"
+      },
+      {
+        "input": {
+          "nums": [1, 2, 3]
+        },
+        "expected_output": [],
+        "is_hidden": false,
+        "description": "No zero-sum"
+      },
+      {
+        "input": {
+          "nums": [-2, 0, 0, 2, 2]
+        },
+        "expected_output": [[-2, 0, 2]],
+        "is_hidden": true,
+        "description": "Duplicates"
+      },
+      {
+        "input": {
+          "nums": [-4, -1, -1, 0, 1, 2, 2]
+        },
+        "expected_output": [[-4, 2, 2], [-1, -1, 2], [-1, 0, 1]],
+        "is_hidden": true,
+        "description": "Multiple triplets with duplicate"
+      },
+      {
+        "input": {
+          "nums": [0, 0, 0, 0]
+        },
+        "expected_output": [[0, 0, 0]],
+        "is_hidden": true,
+        "description": "All same zeros"
+      },
+      {
+        "input": {
+          "nums": [-5, 5, 0, 5, -5, 0]
+        },
+        "expected_output": [[-5, 0, 5]],
+        "is_hidden": true,
+        "description": "Symmetric"
+      },
+      {
+        "input": {
+          "nums": [3, 0, -2, -1, 1, 2]
+        },
+        "expected_output": [[-2, -1, 3], [-2, 0, 2], [-1, 0, 1]],
+        "is_hidden": true,
+        "description": "Mixed values"
+      }
+    ]
+  },
+  {
+    "id": "container-with-most-water",
+    "title": "Container With Most Water",
+    "topic": "arrays",
+    "difficulty": "medium",
+    "description": "You are given an integer array `height` of length `n`. There are `n` vertical lines drawn such that the two endpoints of the `i`th line are `(i, 0)` and `(i, height[i])`.\n\nFind two lines that together with the x-axis form a container, such that the container contains the most water.\n\nReturn the maximum amount of water a container can store.\n\nNote: You may not slant the container.\n\nExample 1:\nInput: height = [1,8,6,2,5,4,8,3,7]\nOutput: 49\nExplanation: The vertical lines at indices 1 and 8 (heights 8 and 7) form a container of area min(8,7)*(8-1) = 7*7 = 49.\n\nExample 2:\nInput: height = [1,1]\nOutput: 1",
+    "starter_code": "def max_area(height: list[int]) -> int:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(1)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "The brute force checks all pairs. With two pointers at each end, which pointer should you move to potentially find a larger container?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Two pointers: start at both ends. Area = min(height[left], height[right]) * (right - left). Move the pointer with the smaller height inward (since moving the taller one can only decrease the width without guaranteed improvement)."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. left = 0, right = len(height) - 1, max_water = 0\n2. While left < right:\n   a. area = min(height[left], height[right]) * (right - left)\n   b. max_water = max(max_water, area)\n   c. If height[left] <= height[right]: left++\n   d. Else: right--\n3. Return max_water"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "height": [1, 8, 6, 2, 5, 4, 8, 3, 7]
+        },
+        "expected_output": 49,
+        "is_hidden": false,
+        "description": "Standard example"
+      },
+      {
+        "input": {
+          "height": [1, 1]
+        },
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Two elements"
+      },
+      {
+        "input": {
+          "height": [4, 3, 2, 1, 4]
+        },
+        "expected_output": 16,
+        "is_hidden": false,
+        "description": "Symmetric"
+      },
+      {
+        "input": {
+          "height": [1, 2, 1]
+        },
+        "expected_output": 2,
+        "is_hidden": false,
+        "description": "Peak in middle"
+      },
+      {
+        "input": {
+          "height": [2, 3, 10, 5, 7, 8, 9]
+        },
+        "expected_output": 36,
+        "is_hidden": true,
+        "description": "Maximum at indices 2,6"
+      },
+      {
+        "input": {
+          "height": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        },
+        "expected_output": 25,
+        "is_hidden": true,
+        "description": "Increasing"
+      },
+      {
+        "input": {
+          "height": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+        },
+        "expected_output": 25,
+        "is_hidden": true,
+        "description": "Decreasing"
+      },
+      {
+        "input": {
+          "height": [5, 5, 5, 5]
+        },
+        "expected_output": 15,
+        "is_hidden": true,
+        "description": "All same"
+      },
+      {
+        "input": {
+          "height": [3, 9, 3, 4, 7, 8, 1]
+        },
+        "expected_output": 32,
+        "is_hidden": true,
+        "description": "Peak at index 5"
+      },
+      {
+        "input": {
+          "height": [1, 3, 2, 5, 25, 24, 5]
+        },
+        "expected_output": 24,
+        "is_hidden": true,
+        "description": "High values at end"
+      }
+    ]
+  },
+  {
+    "id": "trapping-rain-water",
+    "title": "Trapping Rain Water",
+    "topic": "arrays",
+    "difficulty": "hard",
+    "description": "Given `n` non-negative integers representing an elevation map where the width of each bar is 1, compute how much water it can trap after raining.\n\nExample 1:\nInput: height = [0,1,0,2,1,0,1,3,1,0,1,2]\nOutput: 6\n\nExample 2:\nInput: height = [4,2,0,3,2,5]\nOutput: 9",
+    "starter_code": "def trap(height: list[int]) -> int:\n    pass",
+    "time_limit_minutes": 30,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(1)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "At each bar, water trapped above it equals the minimum of the tallest bar to its left and the tallest bar to its right, minus its own height. How can you find these values efficiently?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Two-pointer approach: maintain left_max and right_max. The pointer on the side with the smaller max can be processed — water trapped there is max - height[pointer]. Move that pointer inward."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. left = 0, right = n-1, left_max = right_max = 0, water = 0\n2. While left < right:\n   a. If height[left] < height[right]:\n      - water += max(0, left_max - height[left])\n      - left_max = max(left_max, height[left]); left++\n   b. Else:\n      - water += max(0, right_max - height[right])\n      - right_max = max(right_max, height[right]); right--\n3. Return water"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "height": [0, 1, 0, 2, 1, 0, 1, 3, 1, 0, 1, 2]
+        },
+        "expected_output": 9,
+        "is_hidden": false,
+        "description": "Standard example from problem"
+      },
+      {
+        "input": {
+          "height": [4, 2, 0, 3, 2, 5]
+        },
+        "expected_output": 9,
+        "is_hidden": false,
+        "description": "Trapping between peaks"
+      },
+      {
+        "input": {
+          "height": []
+        },
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "Empty"
+      },
+      {
+        "input": {
+          "height": [3, 0, 3]
+        },
+        "expected_output": 3,
+        "is_hidden": false,
+        "description": "Simple trap"
+      },
+      {
+        "input": {
+          "height": [1, 0, 1]
+        },
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Small trap"
+      },
+      {
+        "input": {
+          "height": [3, 1, 2, 4, 0, 1, 3, 2]
+        },
+        "expected_output": 8,
+        "is_hidden": true,
+        "description": "Multiple traps"
+      },
+      {
+        "input": {
+          "height": [0, 0, 0, 0]
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "description": "All zeros"
+      },
+      {
+        "input": {
+          "height": [5, 5, 5, 5]
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "description": "All same"
+      },
+      {
+        "input": {
+          "height": [1, 2, 3, 4, 5]
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "description": "Increasing"
+      },
+      {
+        "input": {
+          "height": [5, 4, 3, 2, 1]
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "description": "Decreasing"
+      },
+      {
+        "input": {
+          "height": [2, 0, 2]
+        },
+        "expected_output": 2,
+        "is_hidden": true,
+        "description": "Two high, one low"
+      }
+    ]
+  },
+  {
+    "id": "minimum-window-substring",
+    "title": "Minimum Window Substring",
+    "topic": "arrays",
+    "difficulty": "hard",
+    "description": "Given two strings `s` and `t` of lengths `m` and `n` respectively, return the minimum window substring of `s` such that every character in `t` (including duplicates) is included in the window. If there is no such substring, return the empty string `\"\"`.\n\nA substring is a contiguous sequence of characters within a string.\n\nExample 1:\nInput: s = \"ADOBECODEBANC\", t = \"ABC\"\nOutput: \"BANC\"\n\nExample 2:\nInput: s = \"a\", t = \"a\"\nOutput: \"a\"\n\nExample 3:\nInput: s = \"a\", t = \"aa\"\nOutput: \"\"\nExplanation: Both 'a's from t must be included. Since the largest window of s only has one 'a', return empty string.",
+    "starter_code": "def min_window(s: str, t: str) -> str:\n    pass",
+    "time_limit_minutes": 30,
+    "optimal_time_complexity": "O(m + n)",
+    "optimal_space_complexity": "O(m + n)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "Think about expanding a window to include all required characters, then shrinking it from the left to minimize its size. When do you shrink vs. expand?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Sliding window with two frequency maps: one for required characters (t), one for the current window. Track how many distinct characters in t are 'satisfied' (have enough occurrences in window). Expand right until satisfied, then shrink left."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Build need = frequency map of t\n2. window = {}, have = 0, need_count = len(need), res = \"\", res_len = inf\n3. left = 0\n4. For right in range(len(s)):\n   a. Add s[right] to window\n   b. If s[right] in need and window[s[right]] == need[s[right]]: have++\n   c. While have == need_count:\n      - Update result if window is smaller\n      - Remove s[left] from window; if it drops below need: have--\n      - left++\n5. Return res"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "s": "ADOBECODEBANC",
+          "t": "ABC"
+        },
+        "expected_output": "BANC",
+        "is_hidden": false,
+        "description": "Standard example"
+      },
+      {
+        "input": {
+          "s": "a",
+          "t": "a"
+        },
+        "expected_output": "a",
+        "is_hidden": false,
+        "description": "Single character match"
+      },
+      {
+        "input": {
+          "s": "a",
+          "t": "aa"
+        },
+        "expected_output": "",
+        "is_hidden": false,
+        "description": "Not enough characters"
+      },
+      {
+        "input": {
+          "s": "ab",
+          "t": "b"
+        },
+        "expected_output": "b",
+        "is_hidden": false,
+        "description": "Single target"
+      },
+      {
+        "input": {
+          "s": "abc",
+          "t": "abc"
+        },
+        "expected_output": "abc",
+        "is_hidden": false,
+        "description": "Exact match"
+      },
+      {
+        "input": {
+          "s": "ADOBECODEBANC",
+          "t": "AABC"
+        },
+        "expected_output": "ADOBECODEBA",
+        "is_hidden": true,
+        "description": "Need two A's"
+      },
+      {
+        "input": {
+          "s": "bba",
+          "t": "ab"
+        },
+        "expected_output": "ba",
+        "is_hidden": true,
+        "description": "Multiple candidates"
+      },
+      {
+        "input": {
+          "s": "ab",
+          "t": "a"
+        },
+        "expected_output": "a",
+        "is_hidden": true,
+        "description": "First match"
+      },
+      {
+        "input": {
+          "s": "abc",
+          "t": "b"
+        },
+        "expected_output": "b",
+        "is_hidden": true,
+        "description": "Single in middle"
+      },
+      {
+        "input": {
+          "s": "xyz",
+          "t": "z"
+        },
+        "expected_output": "z",
+        "is_hidden": true,
+        "description": "Single at end"
+      },
+      {
+        "input": {
+          "s": "aab",
+          "t": "aab"
+        },
+        "expected_output": "aab",
+        "is_hidden": true,
+        "description": "Exact with duplicate"
+      }
+    ]
+  },
+  {
+    "id": "next-greater-element",
+    "title": "Next Greater Element I",
+    "topic": "stacks-queues",
+    "difficulty": "easy",
+    "description": "The next greater element of some element `x` in an array is the first greater element that is to the right of `x` in the same array.\n\nYou are given two distinct 0-indexed integer arrays `nums1` and `nums2`, where `nums1` is a subset of `nums2`.\n\nFor each element `nums1[i]`, find the index `j` such that `nums2[j] == nums1[i]`, and then find the next greater element of `nums2[j]` in `nums2`. If there is no next greater element, return `-1` for this query.\n\nReturn an array `ans` of length `nums1.length` such that `ans[i]` is the next greater element as described above.\n\nExample 1:\nInput: nums1 = [4,1,2], nums2 = [1,3,4,2]\nOutput: [-1,3,-1]\n\nExample 2:\nInput: nums1 = [2,4], nums2 = [1,2,3,4]\nOutput: [3,-1]",
+    "starter_code": "def next_greater_element(nums1: list[int], nums2: list[int]) -> list[int]:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(n)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "For each element in nums2, what is the first element to its right that is larger? A stack can help you find this efficiently."
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Use a monotonic decreasing stack. Iterate through nums2. When you find an element larger than the stack top, that element is the 'next greater' for the stack top. Store results in a hash map, then look up nums1 entries."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Build a hash map: next_greater = {}\n2. stack = []\n3. For each num in nums2:\n   a. While stack and num > stack[-1]: next_greater[stack.pop()] = num\n   b. stack.append(num)\n4. For remaining in stack: next_greater[x] = -1\n5. Return [next_greater[x] for x in nums1]"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "nums1": [4, 1, 2],
+          "nums2": [1, 3, 4, 2]
+        },
+        "expected_output": [-1, 3, -1],
+        "is_hidden": false,
+        "description": "Basic case from problem description"
+      },
+      {
+        "input": {
+          "nums1": [2, 4],
+          "nums2": [1, 2, 3, 4]
+        },
+        "expected_output": [3, -1],
+        "is_hidden": false,
+        "description": "Second example"
+      },
+      {
+        "input": {
+          "nums1": [1],
+          "nums2": [1, 2]
+        },
+        "expected_output": [2],
+        "is_hidden": false,
+        "description": "Single element with greater to right"
+      },
+      {
+        "input": {
+          "nums1": [1],
+          "nums2": [2, 1]
+        },
+        "expected_output": [-1],
+        "is_hidden": false,
+        "description": "No greater element to right"
+      },
+      {
+        "input": {
+          "nums1": [3],
+          "nums2": [1, 2, 3]
+        },
+        "expected_output": [-1],
+        "is_hidden": false,
+        "description": "Last element has no greater to right"
+      },
+      {
+        "input": {
+          "nums1": [1, 3, 5, 2, 4],
+          "nums2": [6, 5, 4, 3, 2, 1]
+        },
+        "expected_output": [-1, -1, -1, -1, -1],
+        "is_hidden": true,
+        "description": "Strictly decreasing array"
+      },
+      {
+        "input": {
+          "nums1": [1, 2, 3],
+          "nums2": [1, 2, 3]
+        },
+        "expected_output": [2, 3, -1],
+        "is_hidden": true,
+        "description": "Strictly increasing"
+      },
+      {
+        "input": {
+          "nums1": [4],
+          "nums2": [1, 3, 4, 2]
+        },
+        "expected_output": [-1],
+        "is_hidden": true,
+        "description": "Single element with no greater"
+      },
+      {
+        "input": {
+          "nums1": [2],
+          "nums2": [1, 3, 4, 2]
+        },
+        "expected_output": [-1],
+        "is_hidden": true,
+        "description": "Element is last, no greater"
+      },
+      {
+        "input": {
+          "nums1": [1, 3],
+          "nums2": [3, 1, 2, 4]
+        },
+        "expected_output": [2, 4],
+        "is_hidden": true,
+        "description": "Multiple elements with next greater"
+      }
+    ]
+  },
+  {
+    "id": "evaluate-reverse-polish-notation",
+    "title": "Evaluate Reverse Polish Notation",
+    "topic": "stacks-queues",
+    "difficulty": "medium",
+    "description": "You are given an array of strings `tokens` that represents an arithmetic expression in Reverse Polish Notation.\n\nEvaluate the expression. Return an integer that represents the value of the expression.\n\nValid operators are `+`, `-`, `*`, and `/`. Each operand may be an integer or another expression.\n\nNote: Division between two integers should truncate toward zero. There will not be any division by zero.\n\nExample 1:\nInput: tokens = [\"2\",\"1\",\"+\",\"3\",\"*\"]\nOutput: 9\nExplanation: ((2 + 1) * 3) = 9\n\nExample 2:\nInput: tokens = [\"4\",\"13\",\"5\",\"/\",\"+\"]\nOutput: 6\nExplanation: (4 + (13 / 5)) = 6\n\nExample 3:\nInput: tokens = [\"10\",\"6\",\"9\",\"3\",\"+\",\"-11\",\"*\",\"/\",\"*\",\"17\",\"+\",\"5\",\"+\"]\nOutput: 22",
+    "starter_code": "def eval_rpn(tokens: list[str]) -> int:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(n)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "When you see a number, you want to remember it for later. When you see an operator, you want to apply it to the two most recent numbers. What data structure gives you the most recent items easily?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Use a stack. Push numbers onto it. When you see an operator, pop two numbers, apply the operator (division truncates toward zero in Python: use `int(a/b)` not `a//b`), and push the result."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. stack = []\n2. For each token:\n   a. If token is an operator (+,-,*,/):\n      - Pop b, then pop a\n      - Apply: a op b (for division: int(a/b))\n      - Push result\n   b. Else: push int(token)\n3. Return stack[0]"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "tokens": ["2", "1", "+", "3", "*"]
+        },
+        "expected_output": 9,
+        "is_hidden": false,
+        "description": "Basic example"
+      },
+      {
+        "input": {
+          "tokens": ["4", "13", "5", "/", "+"]
+        },
+        "expected_output": 6,
+        "is_hidden": false,
+        "description": "With division"
+      },
+      {
+        "input": {
+          "tokens": ["10", "6", "9", "3", "+", "-11", "*", "/", "*", "17", "+", "5", "+"]
+        },
+        "expected_output": 22,
+        "is_hidden": false,
+        "description": "Complex expression"
+      },
+      {
+        "input": {
+          "tokens": ["3"]
+        },
+        "expected_output": 3,
+        "is_hidden": false,
+        "description": "Single number"
+      },
+      {
+        "input": {
+          "tokens": ["2", "3", "+"]
+        },
+        "expected_output": 5,
+        "is_hidden": false,
+        "description": "Simple addition"
+      },
+      {
+        "input": {
+          "tokens": ["6", "2", "/"]
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "description": "Exact division"
+      },
+      {
+        "input": {
+          "tokens": ["7", "2", "/"]
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "description": "Division truncates toward zero"
+      },
+      {
+        "input": {
+          "tokens": ["-7", "2", "/"]
+        },
+        "expected_output": -3,
+        "is_hidden": true,
+        "description": "Negative division truncates toward zero"
+      },
+      {
+        "input": {
+          "tokens": ["5", "1", "2", "+", "4", "*", "+", "3", "-"]
+        },
+        "expected_output": 14,
+        "is_hidden": true,
+        "description": "Complex: 5 + (1+2)*4 - 3 = 14"
+      },
+      {
+        "input": {
+          "tokens": ["2", "3", "-"]
+        },
+        "expected_output": -1,
+        "is_hidden": true,
+        "description": "Subtraction"
+      }
+    ]
+  },
+  {
+    "id": "generate-parentheses",
+    "title": "Generate Parentheses",
+    "topic": "stacks-queues",
+    "difficulty": "medium",
+    "description": "Given `n` pairs of parentheses, write a function to generate all combinations of well-formed parentheses.\n\nReturn the answer in any order.\n\nExample 1:\nInput: n = 3\nOutput: [\"((()))\",\"(()())\",\"(())()\",\"()(())\",\"()()()\"]\n\nExample 2:\nInput: n = 1\nOutput: [\"()\"]",
+    "starter_code": "def generate_parentheses(n: int) -> list[str]:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(4^n / sqrt(n))",
+    "optimal_space_complexity": "O(4^n / sqrt(n))",
+    "unordered_output": true,
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "You can add an open parenthesis as long as you haven't used all n. You can add a close parenthesis as long as there are more open than close so far. How would you explore all valid combinations?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Backtracking: track open and close counts. At each step, if open < n, try adding '('. If close < open, try adding ')'. When len(current) == 2n, add to result."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. result = []\n2. def backtrack(current, open_count, close_count):\n   a. If len(current) == 2*n: result.append(current)\n   b. If open_count < n: backtrack(current+'(', open+1, close)\n   c. If close_count < open_count: backtrack(current+')', open, close+1)\n3. backtrack('', 0, 0)\n4. Return result"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "n": 1
+        },
+        "expected_output": ["()"],
+        "is_hidden": false,
+        "description": "Single pair"
+      },
+      {
+        "input": {
+          "n": 2
+        },
+        "expected_output": ["(())", "()()"],
+        "is_hidden": false,
+        "description": "Two pairs"
+      },
+      {
+        "input": {
+          "n": 3
+        },
+        "expected_output": ["((()))", "(()())", "(())()", "()(())", "()()()"],
+        "is_hidden": false,
+        "description": "Three pairs"
+      },
+      {
+        "input": {
+          "n": 4
+        },
+        "expected_output": ["(((())))", "((()()))", "((())())", "((()))()", "(()(()))", "(()()())", "(()())()", "(())(())", "(())()()", "()((()))", "()(()())", "()(())()", "()()(())", "()()()()"],
+        "is_hidden": true,
+        "description": "Four pairs, 14 combinations"
+      },
+      {
+        "input": {
+          "n": 0
+        },
+        "expected_output": [""],
+        "is_hidden": true,
+        "description": "Zero pairs"
+      },
+      {
+        "input": {
+          "n": 2
+        },
+        "expected_output": ["(())", "()()"],
+        "is_hidden": true,
+        "description": "Duplicate test for two pairs"
+      },
+      {
+        "input": {
+          "n": 3
+        },
+        "expected_output": ["((()))", "(()())", "(())()", "()(())", "()()()"],
+        "is_hidden": true,
+        "description": "Duplicate test for three pairs"
+      },
+      {
+        "input": {
+          "n": 1
+        },
+        "expected_output": ["()"],
+        "is_hidden": true,
+        "description": "Single pair again"
+      }
+    ]
+  },
+  {
+    "id": "daily-temperatures",
+    "title": "Daily Temperatures",
+    "topic": "stacks-queues",
+    "difficulty": "medium",
+    "description": "Given an array of integers `temperatures` representing the daily temperatures, return an array `answer` such that `answer[i]` is the number of days you have to wait after the `i`th day to get a warmer temperature. If there is no future day for which this is possible, keep `answer[i] == 0`.\n\nExample 1:\nInput: temperatures = [73,74,75,71,69,72,76,73]\nOutput: [1,1,4,2,1,1,0,0]\n\nExample 2:\nInput: temperatures = [30,40,50,60]\nOutput: [1,1,1,0]\n\nExample 3:\nInput: temperatures = [30,60,90]\nOutput: [1,1,0]",
+    "starter_code": "def daily_temperatures(temperatures: list[int]) -> list[int]:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(n)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "For each day, you need the next day with a higher temperature. Could you process days from right to left, or use a stack to track days waiting for a warmer day?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Monotonic decreasing stack storing indices. Iterate left to right. For each temperature, pop indices from the stack whose temperatures are less than current. The answer for each popped index is current_index - popped_index."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. answer = [0] * len(temperatures)\n2. stack = []  # stores indices\n3. For i, temp in enumerate(temperatures):\n   a. While stack and temperatures[stack[-1]] < temp:\n      - j = stack.pop()\n      - answer[j] = i - j\n   b. stack.append(i)\n4. Return answer"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "temperatures": [73, 74, 75, 71, 69, 72, 76, 73]
+        },
+        "expected_output": [1, 1, 4, 2, 1, 1, 0, 0],
+        "is_hidden": false,
+        "description": "Standard example"
+      },
+      {
+        "input": {
+          "temperatures": [30, 40, 50, 60]
+        },
+        "expected_output": [1, 1, 1, 0],
+        "is_hidden": false,
+        "description": "Strictly increasing"
+      },
+      {
+        "input": {
+          "temperatures": [30, 60, 90]
+        },
+        "expected_output": [1, 1, 0],
+        "is_hidden": false,
+        "description": "Three elements increasing"
+      },
+      {
+        "input": {
+          "temperatures": [90, 60, 30]
+        },
+        "expected_output": [0, 0, 0],
+        "is_hidden": false,
+        "description": "Strictly decreasing"
+      },
+      {
+        "input": {
+          "temperatures": [70, 70, 70]
+        },
+        "expected_output": [0, 0, 0],
+        "is_hidden": false,
+        "description": "All same temperature"
+      },
+      {
+        "input": {
+          "temperatures": [55]
+        },
+        "expected_output": [0],
+        "is_hidden": true,
+        "description": "Single element"
+      },
+      {
+        "input": {
+          "temperatures": [60, 50, 60]
+        },
+        "expected_output": [0, 1, 0],
+        "is_hidden": true,
+        "description": "Various wait times"
+      },
+      {
+        "input": {
+          "temperatures": [80, 70, 60, 75]
+        },
+        "expected_output": [0, 2, 1, 0],
+        "is_hidden": true,
+        "description": "Mixed pattern"
+      },
+      {
+        "input": {
+          "temperatures": [34, 80, 80, 34, 34, 80, 80, 80, 34, 34]
+        },
+        "expected_output": [1, 0, 0, 2, 1, 0, 0, 0, 0, 0],
+        "is_hidden": true,
+        "description": "Repeating values"
+      },
+      {
+        "input": {
+          "temperatures": [55, 38, 53, 81, 61, 93, 97, 32, 43, 78]
+        },
+        "expected_output": [3, 1, 1, 2, 1, 1, 0, 1, 1, 0],
+        "is_hidden": true,
+        "description": "Random temperatures"
+      }
+    ]
+  },
+  {
+    "id": "largest-rectangle-in-histogram",
+    "title": "Largest Rectangle in Histogram",
+    "topic": "stacks-queues",
+    "difficulty": "hard",
+    "description": "Given an array of integers `heights` representing the histogram's bar heights where the width of each bar is 1, return the area of the largest rectangle in the histogram.\n\nExample 1:\nInput: heights = [2,1,5,6,2,3]\nOutput: 10\nExplanation: The largest rectangle has area 10, spanning bars at indices 2 and 3 (heights 5 and 6), width 2.\n\nExample 2:\nInput: heights = [2,4]\nOutput: 4",
+    "starter_code": "def largest_rectangle_area(heights: list[int]) -> int:\n    pass",
+    "time_limit_minutes": 30,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(n)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "For each bar, the largest rectangle it can be part of extends as far left and right as bars at least as tall. How do you efficiently find where each bar's rectangle ends?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Monotonic increasing stack storing indices. When you find a bar shorter than the stack top, pop and calculate the area using the popped bar as the height. The width extends from the new stack top to the current index."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. stack = [], max_area = 0\n2. Append a 0 sentinel to heights\n3. For i, h in enumerate(heights):\n   a. While stack and heights[stack[-1]] > h:\n      - height = heights[stack.pop()]\n      - width = i if not stack else i - stack[-1] - 1\n      - max_area = max(max_area, height * width)\n   b. stack.append(i)\n4. Return max_area"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "heights": [2, 1, 5, 6, 2, 3]
+        },
+        "expected_output": 10,
+        "is_hidden": false,
+        "description": "Basic example"
+      },
+      {
+        "input": {
+          "heights": [2, 4]
+        },
+        "expected_output": 4,
+        "is_hidden": false,
+        "description": "Two bars"
+      },
+      {
+        "input": {
+          "heights": [1]
+        },
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Single bar"
+      },
+      {
+        "input": {
+          "heights": [5, 5, 5, 5]
+        },
+        "expected_output": 20,
+        "is_hidden": false,
+        "description": "All equal heights"
+      },
+      {
+        "input": {
+          "heights": [1, 2, 3, 4, 5]
+        },
+        "expected_output": 9,
+        "is_hidden": false,
+        "description": "Strictly increasing"
+      },
+      {
+        "input": {
+          "heights": [5, 4, 3, 2, 1]
+        },
+        "expected_output": 9,
+        "is_hidden": true,
+        "description": "Strictly decreasing"
+      },
+      {
+        "input": {
+          "heights": [6, 2, 5, 4, 5, 1, 6]
+        },
+        "expected_output": 12,
+        "is_hidden": true,
+        "description": "Multiple peaks"
+      },
+      {
+        "input": {
+          "heights": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+        },
+        "expected_output": 10,
+        "is_hidden": true,
+        "description": "All ones"
+      },
+      {
+        "input": {
+          "heights": [0, 9, 0]
+        },
+        "expected_output": 9,
+        "is_hidden": true,
+        "description": "Peak in middle"
+      },
+      {
+        "input": {
+          "heights": [2, 3, 4, 5, 4, 3, 2]
+        },
+        "expected_output": 15,
+        "is_hidden": true,
+        "description": "Symmetric"
+      }
+    ]
+  },
+  {
+    "id": "merge-two-sorted-lists",
+    "title": "Merge Two Sorted Lists",
+    "topic": "linked-lists",
+    "difficulty": "easy",
+    "param_types": {
+      "list1": "ListNode",
+      "list2": "ListNode"
+    },
+    "return_type": "ListNode",
+    "description": "You are given the heads of two sorted linked lists `list1` and `list2`.\n\nMerge the two lists into one sorted list. The list should be made by splicing together the nodes of the first two lists.\n\nReturn the head of the merged linked list.\n\nExample 1:\nInput: list1 = [1,2,4], list2 = [1,3,4]\nOutput: [1,1,2,3,4,4]\n\nExample 2:\nInput: list1 = [], list2 = []\nOutput: []\n\nExample 3:\nInput: list1 = [], list2 = [0]\nOutput: [0]",
+    "starter_code": "from typing import Optional\n\nclass ListNode:\n    def __init__(self, val: int = 0, next=None) -> None:\n        self.val = val\n        self.next = next\n\ndef merge_two_lists(list1: Optional[ListNode], list2: Optional[ListNode]) -> Optional[ListNode]:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(n + m)",
+    "optimal_space_complexity": "O(1)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "Compare the heads of both lists. Which one should come first in the merged result? How do you continue from there?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Use a dummy head node to simplify edge cases. Maintain a current pointer. At each step, compare list1 and list2 values, attach the smaller one to current, and advance that list's pointer."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. dummy = ListNode(0); current = dummy\n2. While list1 and list2:\n   a. If list1.val <= list2.val: current.next = list1; list1 = list1.next\n   b. Else: current.next = list2; list2 = list2.next\n   c. current = current.next\n3. current.next = list1 or list2 (whichever remains)\n4. Return dummy.next"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "list1": [1, 2, 4],
+          "list2": [1, 3, 4]
+        },
+        "expected_output": [1, 1, 2, 3, 4, 4],
+        "is_hidden": false,
+        "description": "Visible example 1"
+      },
+      {
+        "input": {
+          "list1": [],
+          "list2": []
+        },
+        "expected_output": [],
+        "is_hidden": false,
+        "description": "Both empty"
+      },
+      {
+        "input": {
+          "list1": [],
+          "list2": [0]
+        },
+        "expected_output": [0],
+        "is_hidden": false,
+        "description": "One empty"
+      },
+      {
+        "input": {
+          "list1": [1],
+          "list2": [2]
+        },
+        "expected_output": [1, 2],
+        "is_hidden": false,
+        "description": "Single nodes"
+      },
+      {
+        "input": {
+          "list1": [2],
+          "list2": [1]
+        },
+        "expected_output": [1, 2],
+        "is_hidden": false,
+        "description": "Order matters"
+      },
+      {
+        "input": {
+          "list1": [1, 3, 5],
+          "list2": [2, 4, 6]
+        },
+        "expected_output": [1, 2, 3, 4, 5, 6],
+        "is_hidden": true,
+        "description": "Interleaved merge"
+      },
+      {
+        "input": {
+          "list1": [1, 1, 1],
+          "list2": [1, 1, 1]
+        },
+        "expected_output": [1, 1, 1, 1, 1, 1],
+        "is_hidden": true,
+        "description": "All equal values"
+      },
+      {
+        "input": {
+          "list1": [5],
+          "list2": [1, 2, 3, 4, 6]
+        },
+        "expected_output": [1, 2, 3, 4, 5, 6],
+        "is_hidden": true,
+        "description": "Single element in middle"
+      },
+      {
+        "input": {
+          "list1": [1, 2, 3],
+          "list2": [4, 5, 6]
+        },
+        "expected_output": [1, 2, 3, 4, 5, 6],
+        "is_hidden": true,
+        "description": "No interleaving"
+      },
+      {
+        "input": {
+          "list1": [1],
+          "list2": []
+        },
+        "expected_output": [1],
+        "is_hidden": true,
+        "description": "One element, other empty"
+      }
+    ]
+  },
+  {
+    "id": "linked-list-cycle",
+    "title": "Linked List Cycle",
+    "topic": "linked-lists",
+    "difficulty": "easy",
+    "param_types": {
+      "head": "ListNode"
+    },
+    "description": "Given `head`, the head of a linked list, determine if the linked list has a cycle in it.\n\nThere is a cycle in a linked list if there is some node in the list that can be reached again by continuously following the `next` pointer.\n\nReturn `true` if there is a cycle in the linked list. Otherwise, return `false`.\n\nExample 1:\nInput: head = [3,2,0,-4] (cycle at index 1)\nOutput: true\n\nExample 2:\nInput: head = [1,2] (cycle at index 0)\nOutput: true\n\nExample 3:\nInput: head = [1] (no cycle)\nOutput: false\n\nIMPORTANT: In this problem bank, the test cases represent ACYCLIC lists (since cyclic lists cannot be represented in JSON). The function is tested for correctness only on acyclic inputs. For acyclic inputs, the function should always return false.",
+    "starter_code": "from typing import Optional\n\nclass ListNode:\n    def __init__(self, val: int = 0, next=None) -> None:\n        self.val = val\n        self.next = next\n\ndef has_cycle(head: Optional[ListNode]) -> bool:\n    pass",
+    "time_limit_minutes": 15,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(1)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "If you walk through the list with two pointers at different speeds, what happens if there's a cycle? What happens if there's no cycle?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Floyd's cycle detection (tortoise and hare): use a slow pointer (moves 1 step) and a fast pointer (moves 2 steps). If they ever meet, there's a cycle. If fast reaches None, there's no cycle."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. slow = head, fast = head\n2. While fast and fast.next:\n   a. slow = slow.next\n   b. fast = fast.next.next\n   c. If slow == fast: return True\n3. Return False"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "head": [1, 2, 3, 4]
+        },
+        "expected_output": false,
+        "is_hidden": false,
+        "description": "Acyclic list"
+      },
+      {
+        "input": {
+          "head": [1]
+        },
+        "expected_output": false,
+        "is_hidden": false,
+        "description": "Single node"
+      },
+      {
+        "input": {
+          "head": []
+        },
+        "expected_output": false,
+        "is_hidden": false,
+        "description": "Empty list"
+      },
+      {
+        "input": {
+          "head": [1, 2]
+        },
+        "expected_output": false,
+        "is_hidden": false,
+        "description": "Two nodes"
+      },
+      {
+        "input": {
+          "head": [3, 2, 0, -4]
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "description": "Would have cycle if connected"
+      },
+      {
+        "input": {
+          "head": [1, 2, 3]
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "description": "Three nodes"
+      },
+      {
+        "input": {
+          "head": [5, 4, 3, 2, 1]
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "description": "Longer acyclic list"
+      },
+      {
+        "input": {
+          "head": [1, 1, 1, 1]
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "description": "Equal values, acyclic"
+      }
+    ]
+  },
+  {
+    "id": "remove-nth-node-from-end",
+    "title": "Remove Nth Node From End of List",
+    "topic": "linked-lists",
+    "difficulty": "medium",
+    "param_types": {
+      "head": "ListNode"
+    },
+    "return_type": "ListNode",
+    "description": "Given the `head` of a linked list, remove the `n`th node from the end of the list and return its head.\n\nExample 1:\nInput: head = [1,2,3,4,5], n = 2\nOutput: [1,2,3,5]\n\nExample 2:\nInput: head = [1], n = 1\nOutput: []\n\nExample 3:\nInput: head = [1,2], n = 1\nOutput: [1]",
+    "starter_code": "from typing import Optional\n\nclass ListNode:\n    def __init__(self, val: int = 0, next=None) -> None:\n        self.val = val\n        self.next = next\n\ndef remove_nth_from_end(head: Optional[ListNode], n: int) -> Optional[ListNode]:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(L)",
+    "optimal_space_complexity": "O(1)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "How can you find the nth node from the end in one pass? What if you used two pointers with a fixed gap between them?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Two-pointer technique with gap n: advance the fast pointer n steps ahead. Then move both slow and fast together until fast reaches the end. Slow will be at the node just before the one to remove."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. dummy = ListNode(0); dummy.next = head; slow = fast = dummy\n2. Advance fast n+1 times\n3. Move slow and fast together until fast is None\n4. slow.next = slow.next.next\n5. Return dummy.next"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "head": [1, 2, 3, 4, 5],
+          "n": 2
+        },
+        "expected_output": [1, 2, 3, 5],
+        "is_hidden": false,
+        "description": "Remove middle node"
+      },
+      {
+        "input": {
+          "head": [1],
+          "n": 1
+        },
+        "expected_output": [],
+        "is_hidden": false,
+        "description": "Remove only node"
+      },
+      {
+        "input": {
+          "head": [1, 2],
+          "n": 1
+        },
+        "expected_output": [1],
+        "is_hidden": false,
+        "description": "Remove last"
+      },
+      {
+        "input": {
+          "head": [1, 2],
+          "n": 2
+        },
+        "expected_output": [2],
+        "is_hidden": false,
+        "description": "Remove head"
+      },
+      {
+        "input": {
+          "head": [1, 2, 3],
+          "n": 3
+        },
+        "expected_output": [2, 3],
+        "is_hidden": false,
+        "description": "Remove first"
+      },
+      {
+        "input": {
+          "head": [1, 2, 3, 4, 5],
+          "n": 1
+        },
+        "expected_output": [1, 2, 3, 4],
+        "is_hidden": true,
+        "description": "Remove last node"
+      },
+      {
+        "input": {
+          "head": [1, 2, 3, 4, 5],
+          "n": 5
+        },
+        "expected_output": [2, 3, 4, 5],
+        "is_hidden": true,
+        "description": "Remove head"
+      },
+      {
+        "input": {
+          "head": [1, 2, 3, 4, 5],
+          "n": 3
+        },
+        "expected_output": [1, 2, 4, 5],
+        "is_hidden": true,
+        "description": "Remove middle"
+      },
+      {
+        "input": {
+          "head": [1, 2, 3],
+          "n": 2
+        },
+        "expected_output": [1, 3],
+        "is_hidden": true,
+        "description": "Remove middle of 3"
+      },
+      {
+        "input": {
+          "head": [1, 2, 3, 4],
+          "n": 4
+        },
+        "expected_output": [2, 3, 4],
+        "is_hidden": true,
+        "description": "Remove head of 4"
+      }
+    ]
+  },
+  {
+    "id": "reorder-list",
+    "title": "Reorder List",
+    "topic": "linked-lists",
+    "difficulty": "medium",
+    "param_types": {
+      "head": "ListNode"
+    },
+    "return_type": "ListNode",
+    "description": "You are given the head of a singly linked-list:\nL0 → L1 → … → Ln-1 → Ln\n\nReorder it to:\nL0 → Ln → L1 → Ln-1 → L2 → Ln-2 → …\n\nYou may not modify the values in the list's nodes. Only nodes themselves may be changed.\n\nReturn the head of the reordered list.\n\nExample 1:\nInput: head = [1,2,3,4]\nOutput: [1,4,2,3]\n\nExample 2:\nInput: head = [1,2,3,4,5]\nOutput: [1,5,2,4,3]",
+    "starter_code": "from typing import Optional\n\nclass ListNode:\n    def __init__(self, val: int = 0, next=None) -> None:\n        self.val = val\n        self.next = next\n\ndef reorder_list(head: Optional[ListNode]) -> Optional[ListNode]:\n    pass",
+    "time_limit_minutes": 25,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(1)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "The final list interleaves the first half with the reversed second half. How would you split the list in half, reverse one half, and then merge them?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Three steps: 1) Find the middle using slow/fast pointers. 2) Reverse the second half in place. 3) Merge the two halves by alternating nodes."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Find middle: slow/fast pointers\n2. Reverse second half starting from slow.next; set slow.next = None\n3. Merge: first = head, second = reversed_head\n   While second: save nexts, first.next = second, second.next = first_next, advance both\n4. Return head"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "head": [1, 2, 3, 4]
+        },
+        "expected_output": [1, 4, 2, 3],
+        "is_hidden": false,
+        "description": "Even length"
+      },
+      {
+        "input": {
+          "head": [1, 2, 3, 4, 5]
+        },
+        "expected_output": [1, 5, 2, 4, 3],
+        "is_hidden": false,
+        "description": "Odd length"
+      },
+      {
+        "input": {
+          "head": [1]
+        },
+        "expected_output": [1],
+        "is_hidden": false,
+        "description": "Single node"
+      },
+      {
+        "input": {
+          "head": [1, 2]
+        },
+        "expected_output": [1, 2],
+        "is_hidden": false,
+        "description": "Two nodes"
+      },
+      {
+        "input": {
+          "head": [1, 2, 3]
+        },
+        "expected_output": [1, 3, 2],
+        "is_hidden": false,
+        "description": "Three nodes"
+      },
+      {
+        "input": {
+          "head": [1, 2, 3, 4, 5, 6]
+        },
+        "expected_output": [1, 6, 2, 5, 3, 4],
+        "is_hidden": true,
+        "description": "Six nodes"
+      },
+      {
+        "input": {
+          "head": [1, 2, 3, 4, 5, 6, 7]
+        },
+        "expected_output": [1, 7, 2, 6, 3, 5, 4],
+        "is_hidden": true,
+        "description": "Seven nodes"
+      },
+      {
+        "input": {
+          "head": [1, 1, 1, 1]
+        },
+        "expected_output": [1, 1, 1, 1],
+        "is_hidden": true,
+        "description": "All same values"
+      },
+      {
+        "input": {
+          "head": [1, 2, 3, 4, 5, 6, 7, 8]
+        },
+        "expected_output": [1, 8, 2, 7, 3, 6, 4, 5],
+        "is_hidden": true,
+        "description": "Eight nodes"
+      },
+      {
+        "input": {
+          "head": [5, 4, 3, 2, 1]
+        },
+        "expected_output": [5, 1, 4, 2, 3],
+        "is_hidden": true,
+        "description": "Descending values"
+      }
+    ]
+  },
+  {
+    "id": "add-two-numbers",
+    "title": "Add Two Numbers",
+    "topic": "linked-lists",
+    "difficulty": "medium",
+    "param_types": {
+      "l1": "ListNode",
+      "l2": "ListNode"
+    },
+    "return_type": "ListNode",
+    "description": "You are given two non-empty linked lists representing two non-negative integers. The digits are stored in reverse order, and each of their nodes contains a single digit. Add the two numbers and return the sum as a linked list.\n\nYou may assume the two numbers do not have leading zeros, except for the number 0 itself.\n\nExample 1:\nInput: l1 = [2,4,3], l2 = [5,6,4]\nOutput: [7,0,8]\nExplanation: 342 + 465 = 807\n\nExample 2:\nInput: l1 = [0], l2 = [0]\nOutput: [0]\n\nExample 3:\nInput: l1 = [9,9,9,9,9,9,9], l2 = [9,9,9,9]\nOutput: [8,9,9,9,0,0,0,1]",
+    "starter_code": "from typing import Optional\n\nclass ListNode:\n    def __init__(self, val: int = 0, next=None) -> None:\n        self.val = val\n        self.next = next\n\ndef add_two_numbers(l1: Optional[ListNode], l2: Optional[ListNode]) -> Optional[ListNode]:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(max(m, n))",
+    "optimal_space_complexity": "O(max(m, n))",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "The digits are in reverse order, so you can add them from left to right (least significant first). What do you need to keep track of as you add digit by digit?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Iterate both lists simultaneously. Keep a carry variable. At each step, sum the digits (and carry), create a new node with `sum % 10`, and set carry to `sum // 10`. Continue until both lists are exhausted and carry is 0."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. dummy = ListNode(0); current = dummy; carry = 0\n2. While l1 or l2 or carry:\n   a. val = carry\n   b. If l1: val += l1.val; l1 = l1.next\n   c. If l2: val += l2.val; l2 = l2.next\n   d. carry = val // 10\n   e. current.next = ListNode(val % 10); current = current.next\n3. Return dummy.next"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "l1": [2, 4, 3],
+          "l2": [5, 6, 4]
+        },
+        "expected_output": [7, 0, 8],
+        "is_hidden": false,
+        "description": "Basic addition with carry"
+      },
+      {
+        "input": {
+          "l1": [0],
+          "l2": [0]
+        },
+        "expected_output": [0],
+        "is_hidden": false,
+        "description": "Both zero"
+      },
+      {
+        "input": {
+          "l1": [9, 9, 9, 9, 9, 9, 9],
+          "l2": [9, 9, 9, 9]
+        },
+        "expected_output": [8, 9, 9, 9, 0, 0, 0, 1],
+        "is_hidden": false,
+        "description": "Carry propagates"
+      },
+      {
+        "input": {
+          "l1": [1],
+          "l2": [9]
+        },
+        "expected_output": [0, 1],
+        "is_hidden": false,
+        "description": "Simple carry"
+      },
+      {
+        "input": {
+          "l1": [5],
+          "l2": [5]
+        },
+        "expected_output": [0, 1],
+        "is_hidden": false,
+        "description": "5+5=10"
+      },
+      {
+        "input": {
+          "l1": [1, 2, 3],
+          "l2": [4, 5, 6]
+        },
+        "expected_output": [5, 7, 9],
+        "is_hidden": true,
+        "description": "No carry needed"
+      },
+      {
+        "input": {
+          "l1": [9, 9],
+          "l2": [1]
+        },
+        "expected_output": [0, 0, 1],
+        "is_hidden": true,
+        "description": "99+1=100"
+      },
+      {
+        "input": {
+          "l1": [2, 4, 9],
+          "l2": [5, 6, 4, 9]
+        },
+        "expected_output": [7, 0, 4, 0, 1],
+        "is_hidden": true,
+        "description": "942+9465=10407"
+      },
+      {
+        "input": {
+          "l1": [1, 8],
+          "l2": [0]
+        },
+        "expected_output": [1, 8],
+        "is_hidden": true,
+        "description": "81+0=81"
+      },
+      {
+        "input": {
+          "l1": [9],
+          "l2": [9, 9, 9]
+        },
+        "expected_output": [8, 0, 0, 1],
+        "is_hidden": true,
+        "description": "9+999=1008"
+      }
+    ]
+  },
+  {
+    "id": "merge-k-sorted-lists",
+    "title": "Merge K Sorted Lists",
+    "topic": "linked-lists",
+    "difficulty": "hard",
+    "description": "You are given an array of `k` linked lists, each linked list is sorted in ascending order.\n\nMerge all the linked lists into one sorted linked list and return it as a list of values.\n\nEach input list is given as an array of integers.\n\nExample 1:\nInput: lists = [[1,4,5],[1,3,4],[2,6]]\nOutput: [1,1,2,3,4,4,5,6]\n\nExample 2:\nInput: lists = []\nOutput: []\n\nExample 3:\nInput: lists = [[]]\nOutput: []",
+    "starter_code": "def merge_k_lists(lists: list[list[int]]) -> list[int]:\n    pass",
+    "time_limit_minutes": 30,
+    "optimal_time_complexity": "O(n log k)",
+    "optimal_space_complexity": "O(k)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "You know how to merge two sorted lists. How would you extend that approach to k lists efficiently? What if you repeatedly merged pairs?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Use a min-heap (priority queue). Push the first element from each list (with its list index and position). Pop the minimum, add to result, and push the next element from that list."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. heap = [(lists[i][0], i, 0) for i in range(len(lists)) if lists[i]]\n2. heapify(heap)\n3. result = []\n4. While heap:\n   a. val, i, j = heappop(heap)\n   b. result.append(val)\n   c. If j+1 < len(lists[i]): heappush(heap, (lists[i][j+1], i, j+1))\n5. Return result"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "lists": [[1, 4, 5], [1, 3, 4], [2, 6]]
+        },
+        "expected_output": [1, 1, 2, 3, 4, 4, 5, 6],
+        "is_hidden": false,
+        "description": "Three lists"
+      },
+      {
+        "input": {
+          "lists": []
+        },
+        "expected_output": [],
+        "is_hidden": false,
+        "description": "Empty array"
+      },
+      {
+        "input": {
+          "lists": [[]]
+        },
+        "expected_output": [],
+        "is_hidden": false,
+        "description": "One empty list"
+      },
+      {
+        "input": {
+          "lists": [[1], [2], [3]]
+        },
+        "expected_output": [1, 2, 3],
+        "is_hidden": false,
+        "description": "Single elements"
+      },
+      {
+        "input": {
+          "lists": [[1, 2, 3]]
+        },
+        "expected_output": [1, 2, 3],
+        "is_hidden": false,
+        "description": "Single list"
+      },
+      {
+        "input": {
+          "lists": [[1, 2, 3], [], [4, 5, 6]]
+        },
+        "expected_output": [1, 2, 3, 4, 5, 6],
+        "is_hidden": true,
+        "description": "With empty list in middle"
+      },
+      {
+        "input": {
+          "lists": [[5, 6, 7], [1, 2, 3], [8, 9, 10]]
+        },
+        "expected_output": [1, 2, 3, 5, 6, 7, 8, 9, 10],
+        "is_hidden": true,
+        "description": "Non-overlapping ranges"
+      },
+      {
+        "input": {
+          "lists": [[-3, -2, -1], [0], [1, 2, 3]]
+        },
+        "expected_output": [-3, -2, -1, 0, 1, 2, 3],
+        "is_hidden": true,
+        "description": "Negative to positive"
+      },
+      {
+        "input": {
+          "lists": [[1, 1, 1], [1, 1, 1]]
+        },
+        "expected_output": [1, 1, 1, 1, 1, 1],
+        "is_hidden": true,
+        "description": "All same values"
+      },
+      {
+        "input": {
+          "lists": [[1], [3], [5], [7], [9], [2], [4], [6], [8], [10]]
+        },
+        "expected_output": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        "is_hidden": true,
+        "description": "Many single-element lists"
+      }
+    ]
+  },
+  {
+    "id": "invert-binary-tree",
+    "title": "Invert Binary Tree",
+    "topic": "trees",
+    "difficulty": "easy",
+    "param_types": {
+      "root": "TreeNode"
+    },
+    "return_type": "TreeNode",
+    "description": "Given the root of a binary tree, invert the tree, and return its root.\n\nInverting means swapping left and right children at every node.\n\nExample 1:\nInput: root = [4,2,7,1,3,6,9]\nOutput: [4,7,2,9,6,3,1]\n\nExample 2:\nInput: root = [2,1,3]\nOutput: [2,3,1]\n\nExample 3:\nInput: root = []\nOutput: []",
+    "starter_code": "from typing import Optional\n\nclass TreeNode:\n    def __init__(self, val: int = 0, left=None, right=None) -> None:\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef invert_tree(root: Optional[TreeNode]) -> Optional[TreeNode]:\n    pass",
+    "time_limit_minutes": 15,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(h)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "If you swap the left and right children at the root, what do you still need to do to complete the inversion?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Recursive DFS: at each node, swap left and right children, then recursively invert each subtree."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. If root is None: return None\n2. root.left, root.right = root.right, root.left\n3. invert_tree(root.left)\n4. invert_tree(root.right)\n5. Return root"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "root": [4, 2, 7, 1, 3, 6, 9]
+        },
+        "expected_output": [4, 7, 2, 9, 6, 3, 1],
+        "is_hidden": false,
+        "description": "Full binary tree"
+      },
+      {
+        "input": {
+          "root": [2, 1, 3]
+        },
+        "expected_output": [2, 3, 1],
+        "is_hidden": false,
+        "description": "Simple tree"
+      },
+      {
+        "input": {
+          "root": []
+        },
+        "expected_output": [],
+        "is_hidden": false,
+        "description": "Empty tree"
+      },
+      {
+        "input": {
+          "root": [1]
+        },
+        "expected_output": [1],
+        "is_hidden": false,
+        "description": "Single node"
+      },
+      {
+        "input": {
+          "root": [1, 2, null]
+        },
+        "expected_output": [1, null, 2],
+        "is_hidden": false,
+        "description": "Left-skewed tree becomes right-skewed"
+      },
+      {
+        "input": {
+          "root": [1, 2, 3, 4, 5, 6, 7]
+        },
+        "expected_output": [1, 3, 2, 7, 6, 5, 4],
+        "is_hidden": true,
+        "description": "Perfect binary tree"
+      },
+      {
+        "input": {
+          "root": [1, null, 2, null, 3]
+        },
+        "expected_output": [1, 2, null, 3],
+        "is_hidden": true,
+        "description": "Right-skewed tree becomes left-skewed"
+      },
+      {
+        "input": {
+          "root": [1, 2, 3, 4, 5, 6, 7]
+        },
+        "expected_output": [1, 3, 2, 7, 6, 5, 4],
+        "is_hidden": true,
+        "description": "Seven-node perfect tree"
+      }
+    ]
+  },
+  {
+    "id": "same-tree",
+    "title": "Same Tree",
+    "topic": "trees",
+    "difficulty": "easy",
+    "param_types": {
+      "p": "TreeNode",
+      "q": "TreeNode"
+    },
+    "description": "Given the roots of two binary trees `p` and `q`, write a function to check if they are the same or not.\n\nTwo binary trees are considered the same if they are structurally identical, and the nodes have the same value.\n\nExample 1:\nInput: p = [1,2,3], q = [1,2,3]\nOutput: true\n\nExample 2:\nInput: p = [1,2], q = [1,null,2]\nOutput: false\n\nExample 3:\nInput: p = [1,2,1], q = [1,1,2]\nOutput: false",
+    "starter_code": "from typing import Optional\n\nclass TreeNode:\n    def __init__(self, val: int = 0, left=None, right=None) -> None:\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef is_same_tree(p: Optional[TreeNode], q: Optional[TreeNode]) -> bool:\n    pass",
+    "time_limit_minutes": 15,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(h)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "Two trees are the same if their roots have the same value AND their left subtrees are the same AND their right subtrees are the same. What are the base cases?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Recursive comparison: if both are None → True. If only one is None, or values differ → False. Otherwise recurse on both subtrees."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. If both p and q are None: return True\n2. If one is None or p.val != q.val: return False\n3. Return is_same_tree(p.left, q.left) and is_same_tree(p.right, q.right)"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "p": [1, 2, 3],
+          "q": [1, 2, 3]
+        },
+        "expected_output": true,
+        "is_hidden": false,
+        "description": "Identical trees"
+      },
+      {
+        "input": {
+          "p": [1, 2],
+          "q": [1, null, 2]
+        },
+        "expected_output": false,
+        "is_hidden": false,
+        "description": "Different structure"
+      },
+      {
+        "input": {
+          "p": [1, 2, 1],
+          "q": [1, 1, 2]
+        },
+        "expected_output": false,
+        "is_hidden": false,
+        "description": "Different values"
+      },
+      {
+        "input": {
+          "p": [],
+          "q": []
+        },
+        "expected_output": true,
+        "is_hidden": false,
+        "description": "Both empty"
+      },
+      {
+        "input": {
+          "p": [1],
+          "q": [1]
+        },
+        "expected_output": true,
+        "is_hidden": false,
+        "description": "Single node"
+      },
+      {
+        "input": {
+          "p": [1],
+          "q": [2]
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "description": "Different single values"
+      },
+      {
+        "input": {
+          "p": [1, 2, 3, 4, 5],
+          "q": [1, 2, 3, 4, 5]
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Larger identical trees"
+      },
+      {
+        "input": {
+          "p": [1, 2, 3, 4, 5],
+          "q": [1, 2, 3, 4, 6]
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "description": "Different leaf values"
+      },
+      {
+        "input": {
+          "p": [],
+          "q": [1]
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "description": "One empty, one not"
+      },
+      {
+        "input": {
+          "p": [1, 2],
+          "q": [1, 2]
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Identical left-skewed"
+      }
+    ]
+  },
+  {
+    "id": "binary-tree-level-order-traversal",
+    "title": "Binary Tree Level Order Traversal",
+    "topic": "trees",
+    "difficulty": "medium",
+    "param_types": {
+      "root": "TreeNode"
+    },
+    "description": "Given the root of a binary tree, return the level order traversal of its nodes' values (i.e., from left to right, level by level).\n\nExample 1:\nInput: root = [3,9,20,null,null,15,7]\nOutput: [[3],[9,20],[15,7]]\n\nExample 2:\nInput: root = [1]\nOutput: [[1]]\n\nExample 3:\nInput: root = []\nOutput: []",
+    "starter_code": "from typing import Optional\n\nclass TreeNode:\n    def __init__(self, val: int = 0, left=None, right=None) -> None:\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef level_order(root: Optional[TreeNode]) -> list[list[int]]:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(n)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "BFS naturally visits nodes level by level. How would you group nodes from the same level together?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "BFS with a queue. At each level, process all current nodes (the queue's current size), collecting their values and adding their children for the next level."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. If root is None: return []\n2. queue = deque([root]); result = []\n3. While queue:\n   a. level_size = len(queue); level = []\n   b. For _ in range(level_size): node = queue.popleft(); level.append(node.val); add children to queue\n   c. result.append(level)\n4. Return result"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "root": [3, 9, 20, null, null, 15, 7]
+        },
+        "expected_output": [[3], [9, 20], [15, 7]],
+        "is_hidden": false,
+        "description": "Standard tree"
+      },
+      {
+        "input": {
+          "root": [1]
+        },
+        "expected_output": [[1]],
+        "is_hidden": false,
+        "description": "Single node"
+      },
+      {
+        "input": {
+          "root": []
+        },
+        "expected_output": [],
+        "is_hidden": false,
+        "description": "Empty tree"
+      },
+      {
+        "input": {
+          "root": [1, 2, 3, 4, 5, 6, 7]
+        },
+        "expected_output": [[1], [2, 3], [4, 5, 6, 7]],
+        "is_hidden": false,
+        "description": "Perfect tree"
+      },
+      {
+        "input": {
+          "root": [1, 2, null, 3]
+        },
+        "expected_output": [[1], [2], [3]],
+        "is_hidden": false,
+        "description": "Left-skewed"
+      },
+      {
+        "input": {
+          "root": [1, null, 2, null, 3]
+        },
+        "expected_output": [[1], [2], [3]],
+        "is_hidden": true,
+        "description": "Right-skewed"
+      },
+      {
+        "input": {
+          "root": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        },
+        "expected_output": [[1], [2, 3], [4, 5, 6, 7], [8, 9, 10]],
+        "is_hidden": true,
+        "description": "Deeper tree"
+      },
+      {
+        "input": {
+          "root": [5, 3, 8, 1, 4, 7, 9]
+        },
+        "expected_output": [[5], [3, 8], [1, 4, 7, 9]],
+        "is_hidden": true,
+        "description": "BST-like tree"
+      }
+    ]
+  },
+  {
+    "id": "validate-binary-search-tree",
+    "title": "Validate Binary Search Tree",
+    "topic": "trees",
+    "difficulty": "medium",
+    "param_types": {
+      "root": "TreeNode"
+    },
+    "description": "Given the root of a binary tree, determine if it is a valid binary search tree (BST).\n\nA valid BST is defined as follows:\n- The left subtree of a node contains only nodes with keys strictly less than the node's key.\n- The right subtree of a node contains only nodes with keys strictly greater than the node's key.\n- Both the left and right subtrees must also be binary search trees.\n\nExample 1:\nInput: root = [2,1,3]\nOutput: true\n\nExample 2:\nInput: root = [5,1,4,null,null,3,6]\nOutput: false\nExplanation: The root node's value is 5 but its right child's value is 4.",
+    "starter_code": "from typing import Optional\n\nclass TreeNode:\n    def __init__(self, val: int = 0, left=None, right=None) -> None:\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef is_valid_bst(root: Optional[TreeNode]) -> bool:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(h)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "Checking that each node is greater than its left child and less than its right child is not enough. Can you think of a case where a node violates BST property but passes a local check?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Pass valid range (min_val, max_val) down the recursion. At each node, check that node.val is within (min_val, max_val). Go left with updated max=node.val; go right with updated min=node.val."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. def validate(node, min_val, max_val):\n   a. If node is None: return True\n   b. If not (min_val < node.val < max_val): return False\n   c. return validate(node.left, min_val, node.val) and validate(node.right, node.val, max_val)\n2. Return validate(root, -inf, +inf)"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "root": [2, 1, 3]
+        },
+        "expected_output": true,
+        "is_hidden": false,
+        "description": "Valid BST"
+      },
+      {
+        "input": {
+          "root": [5, 1, 4, null, null, 3, 6]
+        },
+        "expected_output": false,
+        "is_hidden": false,
+        "description": "Invalid right subtree"
+      },
+      {
+        "input": {
+          "root": []
+        },
+        "expected_output": true,
+        "is_hidden": false,
+        "description": "Empty tree"
+      },
+      {
+        "input": {
+          "root": [1]
+        },
+        "expected_output": true,
+        "is_hidden": false,
+        "description": "Single node"
+      },
+      {
+        "input": {
+          "root": [2, 2, 2]
+        },
+        "expected_output": false,
+        "is_hidden": false,
+        "description": "Duplicates not allowed"
+      },
+      {
+        "input": {
+          "root": [5, 3, 7, 1, 4, 6, 8]
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Valid BST"
+      },
+      {
+        "input": {
+          "root": [5, 3, 7, 1, 4, 6, 4]
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "description": "Right subtree value too small"
+      },
+      {
+        "input": {
+          "root": [3, 1, 5]
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Simple valid BST"
+      },
+      {
+        "input": {
+          "root": [10, 5, 15, null, null, 6, 20]
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "description": "Node in wrong subtree"
+      },
+      {
+        "input": {
+          "root": [1, null, 2, null, 3]
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Right-skewed BST"
+      }
+    ]
+  },
+  {
+    "id": "kth-smallest-element-in-bst",
+    "title": "Kth Smallest Element in a BST",
+    "topic": "trees",
+    "difficulty": "medium",
+    "param_types": {
+      "root": "TreeNode"
+    },
+    "description": "Given the root of a binary search tree, and an integer `k`, return the `k`th smallest value (1-indexed) of all the values of the nodes in the tree.\n\nExample 1:\nInput: root = [3,1,4,null,2], k = 1\nOutput: 1\n\nExample 2:\nInput: root = [5,3,6,2,4,null,null,1], k = 3\nOutput: 3",
+    "starter_code": "from typing import Optional\n\nclass TreeNode:\n    def __init__(self, val: int = 0, left=None, right=None) -> None:\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef kth_smallest(root: Optional[TreeNode], k: int) -> int:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(h + k)",
+    "optimal_space_complexity": "O(h)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "In a BST, in-order traversal visits nodes in ascending order. How does that help you find the kth smallest?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "In-order DFS (left → root → right). Count nodes visited. When count equals k, return the current node's value."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. count = [0], result = [None]\n2. def inorder(node):\n   a. If node is None: return\n   b. inorder(node.left)\n   c. count[0] += 1; if count[0] == k: result[0] = node.val; return\n   d. inorder(node.right)\n3. inorder(root); return result[0]"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "root": [3, 1, 4, null, 2],
+          "k": 1
+        },
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Kth smallest is 1st"
+      },
+      {
+        "input": {
+          "root": [5, 3, 6, 2, 4, null, null, 1],
+          "k": 3
+        },
+        "expected_output": 3,
+        "is_hidden": false,
+        "description": "Kth smallest is 3rd"
+      },
+      {
+        "input": {
+          "root": [1],
+          "k": 1
+        },
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Single node"
+      },
+      {
+        "input": {
+          "root": [3, 1, 4, null, 2],
+          "k": 3
+        },
+        "expected_output": 3,
+        "is_hidden": false,
+        "description": "Middle value"
+      },
+      {
+        "input": {
+          "root": [5, 3, 7, 1, 4, 6, 8],
+          "k": 4
+        },
+        "expected_output": 5,
+        "is_hidden": true,
+        "description": "Root is 4th smallest"
+      },
+      {
+        "input": {
+          "root": [5, 3, 7, 1, 4, 6, 8],
+          "k": 1
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Leftmost is smallest"
+      },
+      {
+        "input": {
+          "root": [5, 3, 7, 1, 4, 6, 8],
+          "k": 7
+        },
+        "expected_output": 8,
+        "is_hidden": true,
+        "description": "Largest value"
+      },
+      {
+        "input": {
+          "root": [10, 5, 15, 3, 7, null, 18],
+          "k": 2
+        },
+        "expected_output": 5,
+        "is_hidden": true,
+        "description": "In-order sequence"
+      }
+    ]
+  },
+  {
+    "id": "binary-tree-maximum-path-sum",
+    "title": "Binary Tree Maximum Path Sum",
+    "topic": "trees",
+    "difficulty": "hard",
+    "param_types": {
+      "root": "TreeNode"
+    },
+    "description": "A path in a binary tree is a sequence of nodes where each pair of adjacent nodes in the sequence has an edge connecting them. A node can only appear in the sequence at most once. Note that the path does not need to pass through the root.\n\nThe path sum is the sum of the node values in the path.\n\nGiven the root of a binary tree, return the maximum path sum of any non-empty path.\n\nExample 1:\nInput: root = [1,2,3]\nOutput: 6\nExplanation: The optimal path is 2 → 1 → 3 with a path sum of 2 + 1 + 3 = 6.\n\nExample 2:\nInput: root = [-3]\nOutput: -3\n\nExample 3:\nInput: root = [-10,9,20,null,null,15,7]\nOutput: 42\nExplanation: The optimal path is 15 → 20 → 7 with a path sum of 15 + 20 + 7 = 42.",
+    "starter_code": "from typing import Optional\n\nclass TreeNode:\n    def __init__(self, val: int = 0, left=None, right=None) -> None:\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef max_path_sum(root: Optional[TreeNode]) -> int:\n    pass",
+    "time_limit_minutes": 30,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(h)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "At each node, the best path either goes through that node or not. If it goes through a node, it can include the left subtree path, right subtree path, both, or just the node itself. What's the maximum contribution each subtree can make?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "DFS helper that returns the maximum path sum starting from a node going downward (only one direction). At each node, the path through it = node.val + max(0, left_gain) + max(0, right_gain). Update global max. Return node.val + max(0, left_gain, right_gain) to parent."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. max_sum = [-inf]\n2. def gain(node):\n   a. If node is None: return 0\n   b. left_gain = max(0, gain(node.left))\n   c. right_gain = max(0, gain(node.right))\n   d. max_sum[0] = max(max_sum[0], node.val + left_gain + right_gain)\n   e. Return node.val + max(left_gain, right_gain)\n3. gain(root); return max_sum[0]"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "root": [1, 2, 3]
+        },
+        "expected_output": 6,
+        "is_hidden": false,
+        "description": "All positive"
+      },
+      {
+        "input": {
+          "root": [-3]
+        },
+        "expected_output": -3,
+        "is_hidden": false,
+        "description": "Single negative"
+      },
+      {
+        "input": {
+          "root": [-10, 9, 20, null, null, 15, 7]
+        },
+        "expected_output": 42,
+        "is_hidden": false,
+        "description": "Mixed positive and negative"
+      },
+      {
+        "input": {
+          "root": [2, -1]
+        },
+        "expected_output": 2,
+        "is_hidden": false,
+        "description": "With negative leaf"
+      },
+      {
+        "input": {
+          "root": [1, -2, -3]
+        },
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Root best option"
+      },
+      {
+        "input": {
+          "root": [1, 2, 3]
+        },
+        "expected_output": 6,
+        "is_hidden": true,
+        "description": "All positive tree"
+      },
+      {
+        "input": {
+          "root": [-1, -2, -3]
+        },
+        "expected_output": -1,
+        "is_hidden": true,
+        "description": "All negative"
+      },
+      {
+        "input": {
+          "root": [5, 4, 8, 11, null, 13, 4, 7, 2, null, null, null, 1]
+        },
+        "expected_output": 48,
+        "is_hidden": true,
+        "description": "Complex tree"
+      },
+      {
+        "input": {
+          "root": [9, 6, -3, null, null, -6, 2, null, null, 2, null, -6, -6, -6]
+        },
+        "expected_output": 16,
+        "is_hidden": true,
+        "description": "Mixed complex"
+      },
+      {
+        "input": {
+          "root": [1, null, -2]
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Right child negative"
+      }
+    ]
+  },
+  {
+    "id": "number-of-islands",
+    "title": "Number of Islands",
+    "topic": "graphs",
+    "difficulty": "easy",
+    "description": "Given an `m x n` 2D binary grid `grid` which represents a map of `'1'`s (land) and `'0'`s (water), return the number of islands.\n\nAn island is surrounded by water and is formed by connecting adjacent lands horizontally or vertically. You may assume all four edges of the grid are all surrounded by water.\n\nExample 1:\nInput: grid = [[\"1\",\"1\",\"1\",\"1\",\"0\"],[\"1\",\"1\",\"0\",\"1\",\"0\"],[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"0\",\"0\",\"0\",\"0\",\"0\"]]\nOutput: 1\n\nExample 2:\nInput: grid = [[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"0\",\"0\",\"1\",\"0\",\"0\"],[\"0\",\"0\",\"0\",\"1\",\"1\"]]\nOutput: 3",
+    "starter_code": "def num_islands(grid: list[list[str]]) -> int:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(m * n)",
+    "optimal_space_complexity": "O(m * n)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "When you find a '1', how do you mark all the connected land cells as visited so you don't count them again?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "DFS/BFS: iterate through the grid. When you find an unvisited '1', increment count and run DFS to mark all connected '1's as visited (change to '0' or use a visited set)."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. count = 0\n2. For each cell (i,j): if grid[i][j] == '1':\n   a. count += 1\n   b. DFS(i, j): mark as '0'; recurse on 4 neighbors if in bounds and == '1'\n3. Return count"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "grid": [["1","1","1","1","0"],["1","1","0","1","0"],["1","1","0","0","0"],["0","0","0","0","0"]]
+        },
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "One large island"
+      },
+      {
+        "input": {
+          "grid": [["1","1","0","0","0"],["1","1","0","0","0"],["0","0","1","0","0"],["0","0","0","1","1"]]
+        },
+        "expected_output": 3,
+        "is_hidden": false,
+        "description": "Three separate islands"
+      },
+      {
+        "input": {
+          "grid": [["0"]]
+        },
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "Single water cell"
+      },
+      {
+        "input": {
+          "grid": [["1"]]
+        },
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Single land cell"
+      },
+      {
+        "input": {
+          "grid": [["1","0","1"],["0","0","0"],["1","0","1"]]
+        },
+        "expected_output": 4,
+        "is_hidden": false,
+        "description": "Four corner islands"
+      },
+      {
+        "input": {
+          "grid": [["1","1","1"],["1","1","1"],["1","1","1"]]
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "All land, one island"
+      },
+      {
+        "input": {
+          "grid": [["0","0","0"],["0","0","0"]]
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "description": "All water"
+      },
+      {
+        "input": {
+          "grid": [["1","0","1","1","0","1","1"]]
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "description": "Single row with islands"
+      },
+      {
+        "input": {
+          "grid": [["1"],["0"],["1"],["0"],["1"]]
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "description": "Single column with islands"
+      },
+      {
+        "input": {
+          "grid": [["1","1","0","0"],["0","1","0","0"],["0","0","0","1"],["0","0","1","1"]]
+        },
+        "expected_output": 2,
+        "is_hidden": true,
+        "description": "Two islands with various shapes"
+      }
+    ]
+  },
+  {
+    "id": "course-schedule",
+    "title": "Course Schedule",
+    "topic": "graphs",
+    "difficulty": "medium",
+    "description": "There are a total of `numCourses` courses you have to take, labeled from `0` to `numCourses - 1`. You are given an array `prerequisites` where `prerequisites[i] = [ai, bi]` indicates that you must take course `bi` first if you want to take course `ai`.\n\nReturn `true` if you can finish all courses. Otherwise, return `false`.\n\nExample 1:\nInput: numCourses = 2, prerequisites = [[1,0]]\nOutput: true\nExplanation: Take course 0 first, then course 1.\n\nExample 2:\nInput: numCourses = 2, prerequisites = [[1,0],[0,1]]\nOutput: false\nExplanation: Cycle: to take course 0 you need course 1, and to take course 1 you need course 0.",
+    "starter_code": "def can_finish(numCourses: int, prerequisites: list[list[int]]) -> bool:\n    pass",
+    "time_limit_minutes": 25,
+    "optimal_time_complexity": "O(V + E)",
+    "optimal_space_complexity": "O(V + E)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "This is a graph problem. Each course is a node, and each prerequisite is a directed edge. What graph property determines whether all courses can be completed?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Cycle detection in a directed graph using DFS. Build an adjacency list. For each unvisited node, run DFS with a 'visiting' and 'visited' state. If you reach a node currently in the DFS stack, there's a cycle."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Build adjacency list\n2. states = {0: unvisited, 1: visiting, 2: visited}\n3. def dfs(node): if state==1: return False (cycle); if state==2: return True\n   Mark visiting. For each neighbor: if dfs(neighbor) is False: return False\n   Mark visited. Return True\n4. For each node: if not visited and not dfs(node): return False\n5. Return True"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "numCourses": 2,
+          "prerequisites": [[1,0]]
+        },
+        "expected_output": true,
+        "is_hidden": false,
+        "description": "Simple linear dependency"
+      },
+      {
+        "input": {
+          "numCourses": 2,
+          "prerequisites": [[1,0],[0,1]]
+        },
+        "expected_output": false,
+        "is_hidden": false,
+        "description": "Circular dependency"
+      },
+      {
+        "input": {
+          "numCourses": 1,
+          "prerequisites": []
+        },
+        "expected_output": true,
+        "is_hidden": false,
+        "description": "Single course, no dependencies"
+      },
+      {
+        "input": {
+          "numCourses": 3,
+          "prerequisites": [[0,1],[0,2],[1,2]]
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Valid DAG"
+      },
+      {
+        "input": {
+          "numCourses": 3,
+          "prerequisites": [[0,1],[1,2],[2,0]]
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "description": "Cycle of 3"
+      },
+      {
+        "input": {
+          "numCourses": 4,
+          "prerequisites": [[1,0],[2,0],[3,1],[3,2]]
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Valid complex DAG"
+      },
+      {
+        "input": {
+          "numCourses": 5,
+          "prerequisites": [[1,0],[2,1],[3,2],[4,3],[0,4]]
+        },
+        "expected_output": false,
+        "is_hidden": true,
+        "description": "Full cycle of 5"
+      },
+      {
+        "input": {
+          "numCourses": 4,
+          "prerequisites": []
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "No dependencies"
+      },
+      {
+        "input": {
+          "numCourses": 2,
+          "prerequisites": [[0,1]]
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Reverse linear"
+      },
+      {
+        "input": {
+          "numCourses": 3,
+          "prerequisites": [[1,0],[2,1]]
+        },
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Chain of 3"
+      }
+    ]
+  },
+  {
+    "id": "clone-graph",
+    "title": "Clone Graph",
+    "topic": "graphs",
+    "difficulty": "medium",
+    "param_types": {
+      "node": "GraphNode"
+    },
+    "return_type": "GraphNode",
+    "description": "Given a reference of a node in a connected undirected graph, return a deep copy (clone) of the graph.\n\nEach node in the graph contains a value (`val`) and a list of its neighbors (`neighbors`).\n\nThe graph is given as an adjacency list where `adj[i]` contains the 1-based values of node `i+1`'s neighbors.\n\nExample 1:\nInput: adj = [[2,4],[1,3],[2,4],[1,3]] (4-node cycle)\nOutput: [[2,4],[1,3],[2,4],[1,3]]\n\nExample 2:\nInput: adj = [[]] (single node with no neighbors)\nOutput: [[]]",
+    "starter_code": "class GraphNode:\n    def __init__(self, val: int = 0, neighbors=None) -> None:\n        self.val = val\n        self.neighbors = neighbors if neighbors is not None else []\n\ndef cloneGraph(node) -> 'GraphNode | None':\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(V + E)",
+    "optimal_space_complexity": "O(V)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "You need to create new nodes while preserving the same connections. If you've already cloned a node, you shouldn't create it again. What data structure helps you track which nodes you've already cloned?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "BFS with a hash map from original node to its clone. Start from the given node. For each node, clone it if not already cloned. Then for each neighbor, clone if needed and add to the current clone's neighbors."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. If node is None: return None\n2. clones = {node: GraphNode(node.val)}\n3. queue = deque([node])\n4. While queue:\n   a. curr = queue.popleft()\n   b. For nb in curr.neighbors:\n      - If nb not in clones: clones[nb] = GraphNode(nb.val); queue.append(nb)\n      - clones[curr].neighbors.append(clones[nb])\n5. Return clones[node]"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "node": [[2],[1]]
+        },
+        "expected_output": [[1],[0]],
+        "is_hidden": false,
+        "description": "Two-node cycle"
+      },
+      {
+        "input": {
+          "node": [[2,4],[1,3],[2,4],[1,3]]
+        },
+        "expected_output": [[1,3],[0,2],[1,3],[0,2]],
+        "is_hidden": false,
+        "description": "Four-node cycle"
+      },
+      {
+        "input": {
+          "node": [[]]
+        },
+        "expected_output": [[]],
+        "is_hidden": false,
+        "description": "Single isolated node"
+      },
+      {
+        "input": {
+          "node": [[2,3],[1],[1]]
+        },
+        "expected_output": [[1,2],[0],[0]],
+        "is_hidden": true,
+        "description": "Star graph"
+      },
+      {
+        "input": {
+          "node": [[2],[1,3],[2]]
+        },
+        "expected_output": [[1],[0,2],[1]],
+        "is_hidden": true,
+        "description": "Linear chain"
+      },
+      {
+        "input": {
+          "node": [[2],[1,3],[2,4],[3]]
+        },
+        "expected_output": [[1],[0,2],[1,3],[2]],
+        "is_hidden": true,
+        "description": "Five-node chain"
+      },
+      {
+        "input": {
+          "node": [[2],[1,3],[2,4],[3,5],[4]]
+        },
+        "expected_output": [[1],[0,2],[1,3],[2,4],[3]],
+        "is_hidden": true,
+        "description": "Linear chain 1-2-3-4-5"
+      },
+      {
+        "input": {
+          "node": [[2,3],[1,3],[1,2]]
+        },
+        "expected_output": [[1,2],[0,2],[0,1]],
+        "is_hidden": true,
+        "description": "Triangle"
+      }
+    ]
+  },
+  {
+    "id": "pacific-atlantic-water-flow",
+    "title": "Pacific Atlantic Water Flow",
+    "topic": "graphs",
+    "difficulty": "medium",
+    "description": "There is an `m x n` rectangular island that borders both the Pacific Ocean and Atlantic Ocean. The Pacific Ocean touches the island's left and top edges, and the Atlantic Ocean touches the island's right and bottom edges.\n\nWater can flow to neighboring cells (up, down, left, right) if the neighboring cell's height is less than or equal to the current cell's height.\n\nGiven an `m x n` integer matrix `heights`, return a list of grid coordinates `[ri, ci]` where rain water can flow to both the Pacific and Atlantic oceans.\n\nReturn the result sorted: outer list sorted by row then column.\n\nExample 1:\nInput: heights = [[1,2,2,3,5],[3,2,3,4,4],[2,4,5,3,1],[6,7,1,4,5],[5,1,1,2,4]]\nOutput: [[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]]\n\nExample 2:\nInput: heights = [[1]]\nOutput: [[0,0]]",
+    "starter_code": "def pacific_atlantic(heights: list[list[int]]) -> list[list[int]]:\n    pass",
+    "time_limit_minutes": 25,
+    "optimal_time_complexity": "O(m * n)",
+    "optimal_space_complexity": "O(m * n)",
+    "unordered_output": false,
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "Instead of asking 'can water from cell X reach both oceans?', think in reverse: which cells can water reach if we flow from the Pacific border inward? Then do the same for Atlantic."
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Reverse BFS: start from all Pacific-border cells and do BFS flowing to equal-or-higher neighbors. Repeat for Atlantic border. The answer is the intersection of both reachable sets."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Run BFS from all top/left border cells (Pacific) → pacific_reachable\n2. Run BFS from all bottom/right border cells (Atlantic) → atlantic_reachable\n3. Return sorted([[r,c] for r,c where both reachable])"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "heights": [[1,2,2,3,5],[3,2,3,4,4],[2,4,5,3,1],[6,7,1,4,5],[5,1,1,2,4]]
+        },
+        "expected_output": [[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]],
+        "is_hidden": false,
+        "description": "Standard example"
+      },
+      {
+        "input": {
+          "heights": [[1]]
+        },
+        "expected_output": [[0,0]],
+        "is_hidden": false,
+        "description": "Single cell"
+      },
+      {
+        "input": {
+          "heights": [[1,1,1],[1,1,1],[1,1,1]]
+        },
+        "expected_output": [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],
+        "is_hidden": false,
+        "description": "All same height"
+      },
+      {
+        "input": {
+          "heights": [[1,2],[2,1]]
+        },
+        "expected_output": [[0,1],[1,0]],
+        "is_hidden": true,
+        "description": "2x2 mixed"
+      },
+      {
+        "input": {
+          "heights": [[1,1,1],[1,1,1],[1,1,1]]
+        },
+        "expected_output": [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],
+        "is_hidden": true,
+        "description": "Uniform heights"
+      },
+      {
+        "input": {
+          "heights": [[3,3,3],[3,1,3],[0,2,4]]
+        },
+        "expected_output": [[0,0],[0,1],[0,2],[1,0],[1,2],[2,0],[2,1],[2,2]],
+        "is_hidden": true,
+        "description": "Center valley"
+      },
+      {
+        "input": {
+          "heights": [[10,10,10],[10,1,10],[10,10,10]]
+        },
+        "expected_output": [[0,0],[0,1],[0,2],[1,0],[1,2],[2,0],[2,1],[2,2]],
+        "is_hidden": true,
+        "description": "Border high, center low"
+      },
+      {
+        "input": {
+          "heights": [[1,1],[1,1]]
+        },
+        "expected_output": [[0,0],[0,1],[1,0],[1,1]],
+        "is_hidden": true,
+        "description": "2x2 all same"
+      }
+    ]
+  },
+  {
+    "id": "number-of-connected-components",
+    "title": "Number of Connected Components in an Undirected Graph",
+    "topic": "graphs",
+    "difficulty": "medium",
+    "description": "You have a graph of `n` nodes. You are given an integer `n` and an array `edges` where `edges[i] = [ai, bi]` indicates that there is an edge between nodes `ai` and `bi` in the graph.\n\nReturn the number of connected components in the graph.\n\nExample 1:\nInput: n = 5, edges = [[0,1],[1,2],[3,4]]\nOutput: 2\n\nExample 2:\nInput: n = 5, edges = [[0,1],[1,2],[2,3],[3,4]]\nOutput: 1",
+    "starter_code": "def count_components(n: int, edges: list[list[int]]) -> int:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(V + E)",
+    "optimal_space_complexity": "O(V + E)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "Each connected component is like an island. How can you visit all nodes in a component at once to avoid counting them multiple times?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Union-Find (Disjoint Set Union): each node starts as its own component. For each edge, union the two nodes. Count distinct roots at the end. Alternatively, BFS/DFS from each unvisited node."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "Union-Find approach:\n1. parent = list(range(n))\n2. def find(x): while parent[x] != x: x = parent[x]; return x\n3. components = n\n4. For each edge [a,b]: ra,rb = find(a),find(b); if ra!=rb: parent[ra]=rb; components-=1\n5. Return components"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "n": 5,
+          "edges": [[0,1],[1,2],[3,4]]
+        },
+        "expected_output": 2,
+        "is_hidden": false,
+        "description": "Two components"
+      },
+      {
+        "input": {
+          "n": 5,
+          "edges": [[0,1],[1,2],[2,3],[3,4]]
+        },
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "One connected graph"
+      },
+      {
+        "input": {
+          "n": 1,
+          "edges": []
+        },
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Single node"
+      },
+      {
+        "input": {
+          "n": 3,
+          "edges": []
+        },
+        "expected_output": 3,
+        "is_hidden": false,
+        "description": "Three isolated nodes"
+      },
+      {
+        "input": {
+          "n": 4,
+          "edges": [[0,1],[2,3]]
+        },
+        "expected_output": 2,
+        "is_hidden": true,
+        "description": "Two pairs"
+      },
+      {
+        "input": {
+          "n": 6,
+          "edges": [[0,1],[0,2],[3,4],[3,5]]
+        },
+        "expected_output": 2,
+        "is_hidden": true,
+        "description": "Two stars"
+      },
+      {
+        "input": {
+          "n": 5,
+          "edges": [[0,1],[0,2],[0,3],[0,4]]
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Star graph"
+      },
+      {
+        "input": {
+          "n": 4,
+          "edges": [[0,1],[1,2],[2,3],[3,0]]
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Cycle"
+      },
+      {
+        "input": {
+          "n": 6,
+          "edges": [[0,1],[2,3],[4,5]]
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "description": "Three pairs"
+      },
+      {
+        "input": {
+          "n": 3,
+          "edges": [[0,1],[1,2],[0,2]]
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Triangle"
+      }
+    ]
+  },
+  {
+    "id": "word-ladder",
+    "title": "Word Ladder",
+    "topic": "graphs",
+    "difficulty": "hard",
+    "description": "A transformation sequence from word `beginWord` to word `endWord` using a dictionary `wordList` is a sequence of words `beginWord -> s1 -> s2 -> ... -> sk` such that:\n- Every adjacent pair of words differs by exactly one letter.\n- Every `si` for `1 <= i <= k` is in `wordList`. Note that `beginWord` does not need to be in `wordList`.\n- `sk == endWord`\n\nGiven `beginWord`, `endWord`, and `wordList`, return the number of words in the shortest transformation sequence from `beginWord` to `endWord`, or `0` if no such sequence exists.\n\nExample 1:\nInput: beginWord = \"hit\", endWord = \"cog\", wordList = [\"hot\",\"dot\",\"dog\",\"lot\",\"log\",\"cog\"]\nOutput: 5\nExplanation: \"hit\" -> \"hot\" -> \"dot\" -> \"dog\" -> \"cog\"\n\nExample 2:\nInput: beginWord = \"hit\", endWord = \"cog\", wordList = [\"hot\",\"dot\",\"dog\",\"lot\",\"log\"]\nOutput: 0\nExplanation: The endWord \"cog\" is not in wordList.",
+    "starter_code": "def ladder_length(beginWord: str, endWord: str, wordList: list[str]) -> int:\n    pass",
+    "time_limit_minutes": 30,
+    "optimal_time_complexity": "O(M^2 * N)",
+    "optimal_space_complexity": "O(M^2 * N)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "Think of each word as a node in a graph, with edges between words that differ by exactly one letter. What algorithm finds the shortest path between two nodes?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "BFS from beginWord. At each step, try changing each character position to every letter a-z. If the resulting word is in the word set and hasn't been visited, add it to the queue."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. word_set = set(wordList); if endWord not in word_set: return 0\n2. queue = deque([(beginWord, 1)]); visited = {beginWord}\n3. While queue:\n   a. word, length = queue.popleft()\n   b. For each position i, for each char c in 'a'-'z':\n      - next_word = word[:i] + c + word[i+1:]\n      - If next_word == endWord: return length + 1\n      - If next_word in word_set and not visited: add to queue, mark visited\n4. Return 0"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "beginWord": "hit",
+          "endWord": "cog",
+          "wordList": ["hot","dot","dog","lot","log","cog"]
+        },
+        "expected_output": 5,
+        "is_hidden": false,
+        "description": "Standard example"
+      },
+      {
+        "input": {
+          "beginWord": "hit",
+          "endWord": "cog",
+          "wordList": ["hot","dot","dog","lot","log"]
+        },
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "EndWord not in list"
+      },
+      {
+        "input": {
+          "beginWord": "a",
+          "endWord": "c",
+          "wordList": ["a","b","c"]
+        },
+        "expected_output": 2,
+        "is_hidden": false,
+        "description": "Direct path"
+      },
+      {
+        "input": {
+          "beginWord": "hot",
+          "endWord": "dog",
+          "wordList": ["hot","dog"]
+        },
+        "expected_output": 0,
+        "is_hidden": true,
+        "description": "Differ in 2 positions"
+      },
+      {
+        "input": {
+          "beginWord": "hot",
+          "endWord": "dog",
+          "wordList": ["hot","dot","dog"]
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "description": "Two-step path"
+      },
+      {
+        "input": {
+          "beginWord": "lost",
+          "endWord": "cost",
+          "wordList": ["most","cost","cast","case","base"]
+        },
+        "expected_output": 2,
+        "is_hidden": true,
+        "description": "Direct one-letter change"
+      },
+      {
+        "input": {
+          "beginWord": "abc",
+          "endWord": "xbc",
+          "wordList": ["abc","xbc"]
+        },
+        "expected_output": 2,
+        "is_hidden": true,
+        "description": "One-step path to different word"
+      },
+      {
+        "input": {
+          "beginWord": "aa",
+          "endWord": "bb",
+          "wordList": ["ab","bb"]
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "description": "Two-step with intermediate"
+      }
+    ]
+  },
+  {
+    "id": "network-delay-time",
+    "title": "Network Delay Time",
+    "topic": "graphs",
+    "difficulty": "hard",
+    "description": "You are given a network of `n` nodes, labeled from `1` to `n`. You are also given `times`, a list of travel times as directed edges `times[i] = (ui, vi, wi)`, where `ui` is the source node, `vi` is the target node, and `wi` is the time it takes for a signal to travel from source to target.\n\nWe will send a signal from a given node `k`. Return the minimum time it takes for all the `n` nodes to receive the signal. If it is impossible for all the `n` nodes to receive the signal, return `-1`.\n\nExample 1:\nInput: times = [[2,1,1],[2,3,1],[3,4,1]], n = 4, k = 2\nOutput: 2\n\nExample 2:\nInput: times = [[1,2,1]], n = 2, k = 1\nOutput: 1\n\nExample 3:\nInput: times = [[1,2,1]], n = 2, k = 2\nOutput: -1",
+    "starter_code": "def network_delay_time(times: list[list[int]], n: int, k: int) -> int:\n    pass",
+    "time_limit_minutes": 25,
+    "optimal_time_complexity": "O((V + E) log V)",
+    "optimal_space_complexity": "O(V + E)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "This is a shortest path problem. What classic algorithm finds the shortest distance from a source to all other nodes in a weighted graph with non-negative weights?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Dijkstra's algorithm: use a min-heap. Start with (0, k). For each node popped, relax its outgoing edges. Track minimum time to each node. Answer is max of all minimum times."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Build adjacency list from times\n2. dist = {k: 0}; heap = [(0, k)]\n3. While heap:\n   a. time, node = heappop(heap)\n   b. If time > dist.get(node, inf): continue\n   c. For neighbor, weight in adj[node]:\n      - new_time = time + weight\n      - If new_time < dist.get(neighbor, inf): dist[neighbor] = new_time; heappush\n4. If len(dist) < n: return -1\n5. Return max(dist.values())"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {
+          "times": [[2,1,1],[2,3,1],[3,4,1]],
+          "n": 4,
+          "k": 2
+        },
+        "expected_output": 2,
+        "is_hidden": false,
+        "description": "Chain from node 2"
+      },
+      {
+        "input": {
+          "times": [[1,2,1]],
+          "n": 2,
+          "k": 1
+        },
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Simple edge"
+      },
+      {
+        "input": {
+          "times": [[1,2,1]],
+          "n": 2,
+          "k": 2
+        },
+        "expected_output": -1,
+        "is_hidden": false,
+        "description": "Unreachable node"
+      },
+      {
+        "input": {
+          "times": [[1,2,1],[2,3,2],[1,3,4]],
+          "n": 3,
+          "k": 1
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "description": "Shortest path via intermediate"
+      },
+      {
+        "input": {
+          "times": [[1,2,1],[2,3,2],[3,4,1],[4,5,1]],
+          "n": 5,
+          "k": 1
+        },
+        "expected_output": 5,
+        "is_hidden": true,
+        "description": "Long chain"
+      },
+      {
+        "input": {
+          "times": [[1,2,1],[2,3,2],[1,3,4]],
+          "n": 3,
+          "k": 1
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "description": "Choose shorter path"
+      },
+      {
+        "input": {
+          "times": [[1,2,1],[2,1,3]],
+          "n": 2,
+          "k": 1
+        },
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Bidirectional"
+      },
+      {
+        "input": {
+          "times": [[1,2,1],[2,3,2],[3,4,1],[4,5,1]],
+          "n": 5,
+          "k": 1
+        },
+        "expected_output": 5,
+        "is_hidden": true,
+        "description": "Chain pathway"
+      },
+      {
+        "input": {
+          "times": [[1,2,1],[1,3,2],[1,4,3]],
+          "n": 4,
+          "k": 1
+        },
+        "expected_output": 3,
+        "is_hidden": true,
+        "description": "Star from source"
+      },
+      {
+        "input": {
+          "times": [[1,2,1],[1,3,7],[2,3,3],[3,4,2]],
+          "n": 4,
+          "k": 1
+        },
+        "expected_output": 6,
+        "is_hidden": true,
+        "description": "Multiple path options"
+      }
+    ]
+  },
+  {
+    "id": "house-robber",
+    "title": "House Robber",
+    "topic": "dynamic-programming",
+    "difficulty": "easy",
+    "description": "You are a professional robber planning to rob houses along a street. Each house has a certain amount of money stashed, the only constraint stopping you from robbing each of them is that adjacent houses have security systems connected and it will automatically contact the police if two adjacent houses were broken into on the same night.\n\nGiven an integer array `nums` representing the amount of money of each house, return the maximum amount of money you can rob tonight without alerting the police.\n\nExample 1:\nInput: nums = [1,2,3,1]\nOutput: 4\nExplanation: Rob house 1 (money = 1) and then rob house 3 (money = 3). Total = 1 + 3 = 4.\n\nExample 2:\nInput: nums = [2,7,9,3,1]\nOutput: 12\nExplanation: Rob house 1 (money = 2), house 3 (money = 9) and house 5 (money = 1). Total = 2 + 9 + 1 = 12.",
+    "starter_code": "def rob(nums: list[int]) -> int:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(1)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "At each house, you have two choices: rob it (then you can't rob the previous one) or skip it. How do you decide which gives more money?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Dynamic programming: dp[i] = max money from first i houses. dp[i] = max(dp[i-1], dp[i-2] + nums[i]). Optimize to O(1) space using two variables."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. prev2 = 0, prev1 = 0\n2. For each num in nums:\n   a. curr = max(prev1, prev2 + num)\n   b. prev2 = prev1\n   c. prev1 = curr\n3. Return prev1"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {"nums": [1,2,3,1]},
+        "expected_output": 4,
+        "is_hidden": false,
+        "description": "Basic example: rob houses 0 and 2"
+      },
+      {
+        "input": {"nums": [2,7,9,3,1]},
+        "expected_output": 12,
+        "is_hidden": false,
+        "description": "Rob houses 0, 2, 4"
+      },
+      {
+        "input": {"nums": [1]},
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Single house"
+      },
+      {
+        "input": {"nums": [2,1]},
+        "expected_output": 2,
+        "is_hidden": false,
+        "description": "Two houses, rob first"
+      },
+      {
+        "input": {"nums": [0,0,0,0]},
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "All zeros"
+      },
+      {
+        "input": {"nums": [5,1,1,5]},
+        "expected_output": 10,
+        "is_hidden": true,
+        "description": "Rob first and last"
+      },
+      {
+        "input": {"nums": [2,1,1,2]},
+        "expected_output": 4,
+        "is_hidden": true,
+        "description": "Rob all even or all odd"
+      },
+      {
+        "input": {"nums": [1,2,3,1,1,100]},
+        "expected_output": 104,
+        "is_hidden": true,
+        "description": "Large value at end"
+      },
+      {
+        "input": {"nums": [10,20,30,40,50]},
+        "expected_output": 90,
+        "is_hidden": true,
+        "description": "Alternating pattern"
+      },
+      {
+        "input": {"nums": [2,10,3,6,8,1,7]},
+        "expected_output": 25,
+        "is_hidden": true,
+        "description": "Mixed values"
+      }
+    ]
+  },
+  {
+    "id": "coin-change",
+    "title": "Coin Change",
+    "topic": "dynamic-programming",
+    "difficulty": "medium",
+    "description": "You are given an integer array `coins` representing coins of different denominations and an integer `amount` representing a total amount of money.\n\nReturn the fewest number of coins that you need to make up that amount. If that amount of money cannot be made up by any combination of the coins, return `-1`.\n\nYou may assume that you have an infinite number of each kind of coin.\n\nExample 1:\nInput: coins = [1,2,5], amount = 11\nOutput: 3\nExplanation: 11 = 5 + 5 + 1\n\nExample 2:\nInput: coins = [2], amount = 3\nOutput: -1\n\nExample 3:\nInput: coins = [1], amount = 0\nOutput: 0",
+    "starter_code": "def coin_change(coins: list[int], amount: int) -> int:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(amount * n)",
+    "optimal_space_complexity": "O(amount)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "For each amount from 0 to target, what's the minimum coins needed? How does the answer for amount X relate to answers for smaller amounts?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Bottom-up DP: dp[i] = min coins to make amount i. dp[0] = 0. For each coin c, for each amount i >= c: dp[i] = min(dp[i], dp[i-c] + 1)."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. dp = [infinity] * (amount + 1); dp[0] = 0\n2. For i from 1 to amount:\n   a. For each coin c: if i >= c: dp[i] = min(dp[i], dp[i-c] + 1)\n3. Return dp[amount] if dp[amount] != infinity else -1"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {"coins": [1,2,5], "amount": 11},
+        "expected_output": 3,
+        "is_hidden": false,
+        "description": "11 = 5+5+1"
+      },
+      {
+        "input": {"coins": [2], "amount": 3},
+        "expected_output": -1,
+        "is_hidden": false,
+        "description": "Cannot make amount"
+      },
+      {
+        "input": {"coins": [1], "amount": 0},
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "Zero amount"
+      },
+      {
+        "input": {"coins": [1], "amount": 1},
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "One coin"
+      },
+      {
+        "input": {"coins": [1,5,10,25], "amount": 30},
+        "expected_output": 2,
+        "is_hidden": false,
+        "description": "25+5"
+      },
+      {
+        "input": {"coins": [2], "amount": 0},
+        "expected_output": 0,
+        "is_hidden": true,
+        "description": "Zero amount"
+      },
+      {
+        "input": {"coins": [1,2,5], "amount": 0},
+        "expected_output": 0,
+        "is_hidden": true,
+        "description": "Zero target"
+      },
+      {
+        "input": {"coins": [3,5], "amount": 11},
+        "expected_output": 3,
+        "is_hidden": true,
+        "description": "3+3+5"
+      },
+      {
+        "input": {"coins": [2,5,10,1], "amount": 27},
+        "expected_output": 4,
+        "is_hidden": true,
+        "description": "10+10+5+2"
+      },
+      {
+        "input": {"coins": [5,10], "amount": 3},
+        "expected_output": -1,
+        "is_hidden": true,
+        "description": "Impossible"
+      },
+      {
+        "input": {"coins": [1,4,5], "amount": 8},
+        "expected_output": 2,
+        "is_hidden": true,
+        "description": "4+4"
+      }
+    ]
+  },
+  {
+    "id": "longest-increasing-subsequence",
+    "title": "Longest Increasing Subsequence",
+    "topic": "dynamic-programming",
+    "difficulty": "medium",
+    "description": "Given an integer array `nums`, return the length of the longest strictly increasing subsequence.\n\nExample 1:\nInput: nums = [10,9,2,5,3,7,101,18]\nOutput: 4\nExplanation: The longest increasing subsequence is [2,3,7,101] or [2,3,7,18], so the length is 4.\n\nExample 2:\nInput: nums = [0,1,0,3,2,3]\nOutput: 4\n\nExample 3:\nInput: nums = [7,7,7,7,7,7,7]\nOutput: 1",
+    "starter_code": "def length_of_lis(nums: list[int]) -> int:\n    pass",
+    "time_limit_minutes": 25,
+    "optimal_time_complexity": "O(n log n)",
+    "optimal_space_complexity": "O(n)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "A subsequence doesn't need to be contiguous. For each position, what's the longest increasing subsequence ending exactly at that position?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "DP O(n²): dp[i] = 1 + max(dp[j] for j < i if nums[j] < nums[i]). Or patience sorting O(n log n): maintain a 'tails' array where tails[i] is the smallest tail element of all increasing subsequences of length i+1."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "O(n log n) approach:\n1. tails = []\n2. For each num:\n   a. Binary search for the leftmost index where tails[idx] >= num\n   b. If idx == len(tails): append num\n   c. Else: tails[idx] = num\n3. Return len(tails)"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {"nums": [10,9,2,5,3,7,101,18]},
+        "expected_output": 4,
+        "is_hidden": false,
+        "description": "Mixed sequence"
+      },
+      {
+        "input": {"nums": [0,1,0,3,2,3]},
+        "expected_output": 4,
+        "is_hidden": false,
+        "description": "Duplicate values"
+      },
+      {
+        "input": {"nums": [7,7,7,7,7,7,7]},
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "All same"
+      },
+      {
+        "input": {"nums": [1]},
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Single element"
+      },
+      {
+        "input": {"nums": [1,2,3,4,5]},
+        "expected_output": 5,
+        "is_hidden": false,
+        "description": "Strictly increasing"
+      },
+      {
+        "input": {"nums": [5,4,3,2,1]},
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Strictly decreasing"
+      },
+      {
+        "input": {"nums": [3,5,6,2,5,4,19,5,6,7,12]},
+        "expected_output": 6,
+        "is_hidden": true,
+        "description": "Complex sequence"
+      },
+      {
+        "input": {"nums": [2,2,2,2]},
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "All duplicates"
+      },
+      {
+        "input": {"nums": [1,3,6,7,9,4,10,5,6]},
+        "expected_output": 6,
+        "is_hidden": true,
+        "description": "Various patterns"
+      },
+      {
+        "input": {"nums": [4,2,4,5,3,7]},
+        "expected_output": 4,
+        "is_hidden": true,
+        "description": "Multiple paths"
+      }
+    ]
+  },
+  {
+    "id": "unique-paths",
+    "title": "Unique Paths",
+    "topic": "dynamic-programming",
+    "difficulty": "medium",
+    "description": "There is a robot on an `m x n` grid. The robot is initially located at the top-left corner (i.e., `grid[0][0]`). The robot tries to move to the bottom-right corner (i.e., `grid[m-1][n-1]`). The robot can only move either down or right at any point in time.\n\nGiven the two integers `m` and `n`, return the number of possible unique paths that the robot can take to reach the bottom-right corner.\n\nExample 1:\nInput: m = 3, n = 7\nOutput: 28\n\nExample 2:\nInput: m = 3, n = 2\nOutput: 3",
+    "starter_code": "def unique_paths(m: int, n: int) -> int:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(m * n)",
+    "optimal_space_complexity": "O(n)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "The robot can only move right or down. Think about how many ways it can reach any cell — how does the count for a cell relate to the counts of the cells directly above and to the left of it?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "DP: dp[i][j] = dp[i-1][j] + dp[i][j-1]. First row and column are all 1s. Optimize space to O(n) using a 1D array."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. dp = [1] * n\n2. For i in range(1, m):\n   a. For j in range(1, n):\n      dp[j] = dp[j] + dp[j-1]\n3. Return dp[n-1]"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {"m": 3, "n": 7},
+        "expected_output": 28,
+        "is_hidden": false,
+        "description": "3x7 grid"
+      },
+      {
+        "input": {"m": 3, "n": 2},
+        "expected_output": 3,
+        "is_hidden": false,
+        "description": "3x2 grid"
+      },
+      {
+        "input": {"m": 1, "n": 1},
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Single cell"
+      },
+      {
+        "input": {"m": 1, "n": 5},
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Single row"
+      },
+      {
+        "input": {"m": 5, "n": 1},
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Single column"
+      },
+      {
+        "input": {"m": 2, "n": 2},
+        "expected_output": 2,
+        "is_hidden": true,
+        "description": "2x2 grid"
+      },
+      {
+        "input": {"m": 7, "n": 3},
+        "expected_output": 28,
+        "is_hidden": true,
+        "description": "Symmetric transpose"
+      },
+      {
+        "input": {"m": 3, "n": 3},
+        "expected_output": 6,
+        "is_hidden": true,
+        "description": "3x3 grid"
+      },
+      {
+        "input": {"m": 4, "n": 4},
+        "expected_output": 20,
+        "is_hidden": true,
+        "description": "4x4 grid"
+      },
+      {
+        "input": {"m": 10, "n": 10},
+        "expected_output": 48620,
+        "is_hidden": true,
+        "description": "10x10 grid"
+      }
+    ]
+  },
+  {
+    "id": "word-break",
+    "title": "Word Break",
+    "topic": "dynamic-programming",
+    "difficulty": "medium",
+    "description": "Given a string `s` and a dictionary of strings `wordDict`, return `true` if `s` can be segmented into a space-separated sequence of one or more dictionary words.\n\nNote that the same word in the dictionary may be reused multiple times in the segmentation.\n\nExample 1:\nInput: s = \"leetcode\", wordDict = [\"leet\",\"code\"]\nOutput: true\n\nExample 2:\nInput: s = \"applepenapple\", wordDict = [\"apple\",\"pen\"]\nOutput: true\nExplanation: \"apple pen apple\"\n\nExample 3:\nInput: s = \"catsandog\", wordDict = [\"cats\",\"dog\",\"sand\",\"and\",\"cat\"]\nOutput: false",
+    "starter_code": "def word_break(s: str, wordDict: list[str]) -> bool:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(n^2)",
+    "optimal_space_complexity": "O(n)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "Can you think of this as asking: for each position in s, can we reach the end? If we can segment up to position i, can we extend to position j using a word from the dictionary?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "DP: dp[i] = True if s[0:i] can be segmented. dp[0] = True. For each i from 1 to n: check all j < i where dp[j] is True and s[j:i] is in wordDict."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. word_set = set(wordDict)\n2. dp = [False] * (len(s) + 1); dp[0] = True\n3. For i in range(1, len(s)+1):\n   a. For j in range(i): if dp[j] and s[j:i] in word_set: dp[i] = True; break\n4. Return dp[len(s)]"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {"s": "leetcode", "wordDict": ["leet","code"]},
+        "expected_output": true,
+        "is_hidden": false,
+        "description": "Two word concatenation"
+      },
+      {
+        "input": {"s": "applepenapple", "wordDict": ["apple","pen"]},
+        "expected_output": true,
+        "is_hidden": false,
+        "description": "Three word concatenation"
+      },
+      {
+        "input": {"s": "catsandog", "wordDict": ["cats","dog","sand","and","cat"]},
+        "expected_output": false,
+        "is_hidden": false,
+        "description": "Cannot segment"
+      },
+      {
+        "input": {"s": "a", "wordDict": ["a"]},
+        "expected_output": true,
+        "is_hidden": false,
+        "description": "Single character"
+      },
+      {
+        "input": {"s": "a", "wordDict": ["b"]},
+        "expected_output": false,
+        "is_hidden": false,
+        "description": "Single char no match"
+      },
+      {
+        "input": {"s": "abcd", "wordDict": ["ab","cd","abc","d"]},
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Multiple segmentations"
+      },
+      {
+        "input": {"s": "bb", "wordDict": ["a","b","bbb","bbbb"]},
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "b+b"
+      },
+      {
+        "input": {"s": "aaaaaaa", "wordDict": ["aaaa","aaa"]},
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Repeating pattern"
+      },
+      {
+        "input": {"s": "aaaaaaaaaaaaaaaaaaaaaaaab", "wordDict": ["a","aa","aaa","aaaa","aaaaa"]},
+        "expected_output": false,
+        "is_hidden": true,
+        "description": "Ends with bad char"
+      },
+      {
+        "input": {"s": "goalspecific", "wordDict": ["goal","specific"]},
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "Two words exact"
+      },
+      {
+        "input": {"s": "cars", "wordDict": ["car","ca","rs"]},
+        "expected_output": true,
+        "is_hidden": true,
+        "description": "ca+rs"
+      }
+    ]
+  },
+  {
+    "id": "longest-common-subsequence",
+    "title": "Longest Common Subsequence",
+    "topic": "dynamic-programming",
+    "difficulty": "medium",
+    "description": "Given two strings `text1` and `text2`, return the length of their longest common subsequence. If there is no common subsequence, return `0`.\n\nA subsequence of a string is a new string generated from the original string with some characters (can be none) deleted without changing the relative order of the remaining characters.\n\nA common subsequence of two strings is a subsequence that is common to both strings.\n\nExample 1:\nInput: text1 = \"abcde\", text2 = \"ace\"\nOutput: 3\nExplanation: The LCS is \"ace\".\n\nExample 2:\nInput: text1 = \"abc\", text2 = \"abc\"\nOutput: 3\n\nExample 3:\nInput: text1 = \"abc\", text2 = \"def\"\nOutput: 0",
+    "starter_code": "def longest_common_subsequence(text1: str, text2: str) -> int:\n    pass",
+    "time_limit_minutes": 25,
+    "optimal_time_complexity": "O(m * n)",
+    "optimal_space_complexity": "O(m * n)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "If the last characters of both strings match, what can you say about the LCS? If they don't match, how many subproblems do you need to consider?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "2D DP: dp[i][j] = LCS of text1[0:i] and text2[0:j]. If text1[i-1]==text2[j-1]: dp[i][j]=dp[i-1][j-1]+1. Else: dp[i][j]=max(dp[i-1][j], dp[i][j-1])."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. m, n = len(text1), len(text2)\n2. dp = [[0]*(n+1) for _ in range(m+1)]\n3. For i in range(1, m+1):\n   a. For j in range(1, n+1):\n      - If text1[i-1]==text2[j-1]: dp[i][j] = dp[i-1][j-1] + 1\n      - Else: dp[i][j] = max(dp[i-1][j], dp[i][j-1])\n4. Return dp[m][n]"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {"text1": "abcde", "text2": "ace"},
+        "expected_output": 3,
+        "is_hidden": false,
+        "description": "LCS is ace"
+      },
+      {
+        "input": {"text1": "abc", "text2": "abc"},
+        "expected_output": 3,
+        "is_hidden": false,
+        "description": "Identical strings"
+      },
+      {
+        "input": {"text1": "abc", "text2": "def"},
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "No common subsequence"
+      },
+      {
+        "input": {"text1": "a", "text2": "a"},
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Single char match"
+      },
+      {
+        "input": {"text1": "", "text2": "abc"},
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "Empty string"
+      },
+      {
+        "input": {"text1": "abcba", "text2": "abcbcba"},
+        "expected_output": 5,
+        "is_hidden": true,
+        "description": "Palindrome-like"
+      },
+      {
+        "input": {"text1": "oxcpqrsvwf", "text2": "shmtulqrypy"},
+        "expected_output": 2,
+        "is_hidden": true,
+        "description": "Random strings"
+      },
+      {
+        "input": {"text1": "abcdef", "text2": "acbcf"},
+        "expected_output": 4,
+        "is_hidden": true,
+        "description": "abcf subsequence"
+      },
+      {
+        "input": {"text1": "aab", "text2": "azb"},
+        "expected_output": 2,
+        "is_hidden": true,
+        "description": "ab match"
+      },
+      {
+        "input": {"text1": "abcd", "text2": "dcba"},
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Reverse string"
+      }
+    ]
+  },
+  {
+    "id": "edit-distance",
+    "title": "Edit Distance",
+    "topic": "dynamic-programming",
+    "difficulty": "hard",
+    "description": "Given two strings `word1` and `word2`, return the minimum number of operations required to convert `word1` to `word2`.\n\nYou have the following three operations permitted on a word:\n- Insert a character\n- Delete a character\n- Replace a character\n\nExample 1:\nInput: word1 = \"horse\", word2 = \"ros\"\nOutput: 3\nExplanation: horse → rorse → rose → ros\n\nExample 2:\nInput: word1 = \"intention\", word2 = \"execution\"\nOutput: 5",
+    "starter_code": "def min_distance(word1: str, word2: str) -> int:\n    pass",
+    "time_limit_minutes": 25,
+    "optimal_time_complexity": "O(m * n)",
+    "optimal_space_complexity": "O(m * n)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "Think about converting word1[0:i] to word2[0:j]. How does this relate to conversions of smaller prefixes?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "2D DP: dp[i][j] = min ops to convert word1[0:i] to word2[0:j]. If chars match: dp[i][j]=dp[i-1][j-1]. Else: dp[i][j] = 1 + min(dp[i-1][j-1] (replace), dp[i-1][j] (delete), dp[i][j-1] (insert))."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. dp[i][0] = i (delete i chars); dp[0][j] = j (insert j chars)\n2. For i,j from 1 to m,n:\n   a. If word1[i-1]==word2[j-1]: dp[i][j]=dp[i-1][j-1]\n   b. Else: dp[i][j]=1+min(dp[i-1][j-1], dp[i-1][j], dp[i][j-1])\n3. Return dp[m][n]"
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {"word1": "horse", "word2": "ros"},
+        "expected_output": 3,
+        "is_hidden": false,
+        "description": "Classic example"
+      },
+      {
+        "input": {"word1": "intention", "word2": "execution"},
+        "expected_output": 5,
+        "is_hidden": false,
+        "description": "Complex transformation"
+      },
+      {
+        "input": {"word1": "", "word2": ""},
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "Both empty"
+      },
+      {
+        "input": {"word1": "a", "word2": "b"},
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Single char replace"
+      },
+      {
+        "input": {"word1": "", "word2": "abc"},
+        "expected_output": 3,
+        "is_hidden": false,
+        "description": "Insert all"
+      },
+      {
+        "input": {"word1": "abc", "word2": ""},
+        "expected_output": 3,
+        "is_hidden": true,
+        "description": "Delete all"
+      },
+      {
+        "input": {"word1": "abc", "word2": "abc"},
+        "expected_output": 0,
+        "is_hidden": true,
+        "description": "Identical"
+      },
+      {
+        "input": {"word1": "kitten", "word2": "sitting"},
+        "expected_output": 3,
+        "is_hidden": true,
+        "description": "Classic LCS variant"
+      },
+      {
+        "input": {"word1": "sunday", "word2": "saturday"},
+        "expected_output": 3,
+        "is_hidden": true,
+        "description": "Similar words"
+      },
+      {
+        "input": {"word1": "abcd", "word2": "abcde"},
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Insert one"
+      },
+      {
+        "input": {"word1": "abcde", "word2": "abcd"},
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Delete one"
+      }
+    ]
+  },
+  {
+    "id": "binary-search",
+    "title": "Binary Search",
+    "topic": "sorting-searching",
+    "difficulty": "easy",
+    "description": "Given an array of integers nums sorted in ascending order and an integer target, write a function to search target in nums. If target exists, return its index. Otherwise, return -1.\n\nYou must write an algorithm with O(log n) runtime complexity.\n\nExample 1:\nInput: nums = [-1,0,3,5,9,12], target = 9\nOutput: 4\nExplanation: 9 exists in nums and its index is 4.\n\nExample 2:\nInput: nums = [-1,0,3,5,9,12], target = 2\nOutput: -1\nExplanation: 2 does not exist in nums so return -1.",
+    "starter_code": "def search(nums: list[int], target: int) -> int:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(log n)",
+    "optimal_space_complexity": "O(1)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "The array is sorted — can you eliminate half the remaining elements with each comparison?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Binary search: maintain left and right pointers, compare the middle element to the target, then move the appropriate pointer inward."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Set left = 0, right = len(nums) - 1.\n2. While left <= right: compute mid = (left + right) // 2.\n3. If nums[mid] == target, return mid.\n4. If nums[mid] < target, set left = mid + 1.\n5. Else set right = mid - 1.\n6. Return -1."
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {"nums": [-1, 0, 3, 5, 9, 12], "target": 9},
+        "expected_output": 4,
+        "is_hidden": false,
+        "description": "Target exists in middle"
+      },
+      {
+        "input": {"nums": [-1, 0, 3, 5, 9, 12], "target": 2},
+        "expected_output": -1,
+        "is_hidden": false,
+        "description": "Target not in array"
+      },
+      {
+        "input": {"nums": [5], "target": 5},
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "Single element found"
+      },
+      {
+        "input": {"nums": [5], "target": 3},
+        "expected_output": -1,
+        "is_hidden": false,
+        "description": "Single element not found"
+      },
+      {
+        "input": {"nums": [1, 3], "target": 1},
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "Two elements, find first"
+      },
+      {
+        "input": {"nums": [-1, 0, 3, 5, 9, 12], "target": -1},
+        "expected_output": 0,
+        "is_hidden": true,
+        "description": "Target at start"
+      },
+      {
+        "input": {"nums": [-1, 0, 3, 5, 9, 12], "target": 12},
+        "expected_output": 5,
+        "is_hidden": true,
+        "description": "Target at end"
+      },
+      {
+        "input": {"nums": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "target": 6},
+        "expected_output": 5,
+        "is_hidden": true,
+        "description": "Even-length array"
+      },
+      {
+        "input": {"nums": [2, 5], "target": 5},
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Two elements, find second"
+      }
+    ]
+  },
+  {
+    "id": "find-minimum-in-rotated-sorted-array",
+    "title": "Find Minimum in Rotated Sorted Array",
+    "topic": "sorting-searching",
+    "difficulty": "medium",
+    "description": "Suppose an array of length n sorted in ascending order is rotated between 1 and n times. Given the sorted rotated array nums of unique elements, return the minimum element of this array.\n\nYou must write an algorithm that runs in O(log n) time.\n\nExample 1:\nInput: nums = [3,4,5,1,2]\nOutput: 1\nExplanation: The original array was [1,2,3,4,5] rotated 3 times.\n\nExample 2:\nInput: nums = [4,5,6,7,0,1,2]\nOutput: 0\nExplanation: The original array was [0,1,2,4,5,6,7] and it was rotated 4 times.",
+    "starter_code": "def find_min(nums: list[int]) -> int:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(log n)",
+    "optimal_space_complexity": "O(1)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "The array is sorted except at the rotation point — can you use binary search to find where that break is?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Binary search on the rotation pivot: if nums[mid] > nums[right], the minimum is in the right half; otherwise it is in the left half (including mid)."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Set left = 0, right = len(nums) - 1.\n2. While left < right: compute mid = (left + right) // 2.\n3. If nums[mid] > nums[right], the min is to the right: left = mid + 1.\n4. Else the min is at mid or to the left: right = mid.\n5. Return nums[left]."
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {"nums": [3, 4, 5, 1, 2]},
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Rotated 3 times"
+      },
+      {
+        "input": {"nums": [4, 5, 6, 7, 0, 1, 2]},
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "Rotated 4 times"
+      },
+      {
+        "input": {"nums": [11, 13, 15, 17]},
+        "expected_output": 11,
+        "is_hidden": false,
+        "description": "Not rotated (rotated n times)"
+      },
+      {
+        "input": {"nums": [2, 1]},
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Two elements rotated"
+      },
+      {
+        "input": {"nums": [1]},
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Single element"
+      },
+      {
+        "input": {"nums": [5, 1, 2, 3, 4]},
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Min at index 1"
+      },
+      {
+        "input": {"nums": [2, 3, 4, 5, 1]},
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Min at last index"
+      },
+      {
+        "input": {"nums": [3, 1, 2]},
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Three elements rotated"
+      },
+      {
+        "input": {"nums": [6, 7, 8, 9, 10, 1, 2, 3, 4, 5]},
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Larger array"
+      }
+    ]
+  },
+  {
+    "id": "search-in-rotated-sorted-array",
+    "title": "Search in Rotated Sorted Array",
+    "topic": "sorting-searching",
+    "difficulty": "medium",
+    "description": "There is an integer array nums sorted in ascending order (with distinct values). Prior to being passed to your function, nums is possibly rotated at an unknown pivot index k. Given the array nums after the possible rotation and an integer target, return the index of target if it is in nums, or -1 if it is not in nums.\n\nYou must write an algorithm with O(log n) runtime complexity.\n\nExample 1:\nInput: nums = [4,5,6,7,0,1,2], target = 0\nOutput: 4\n\nExample 2:\nInput: nums = [4,5,6,7,0,1,2], target = 3\nOutput: -1\n\nExample 3:\nInput: nums = [1], target = 0\nOutput: -1",
+    "starter_code": "def search(nums: list[int], target: int) -> int:\n    pass",
+    "time_limit_minutes": 25,
+    "optimal_time_complexity": "O(log n)",
+    "optimal_space_complexity": "O(1)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "Even after rotation, one of the two halves around any midpoint must still be sorted — can you use that fact to decide which half to search?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Modified binary search: at each step, determine which half is sorted, then check whether the target falls within that sorted half. If yes, search there; otherwise search the other half."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Set left = 0, right = len(nums) - 1.\n2. While left <= right: mid = (left + right) // 2. If nums[mid] == target, return mid.\n3. If left half is sorted (nums[left] <= nums[mid]): if target is in [nums[left], nums[mid]), search left; else search right.\n4. Else right half is sorted: if target is in (nums[mid], nums[right]], search right; else search left.\n5. Return -1."
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {"nums": [4, 5, 6, 7, 0, 1, 2], "target": 0},
+        "expected_output": 4,
+        "is_hidden": false,
+        "description": "Target in right portion"
+      },
+      {
+        "input": {"nums": [4, 5, 6, 7, 0, 1, 2], "target": 3},
+        "expected_output": -1,
+        "is_hidden": false,
+        "description": "Target not present"
+      },
+      {
+        "input": {"nums": [1], "target": 0},
+        "expected_output": -1,
+        "is_hidden": false,
+        "description": "Single element, not found"
+      },
+      {
+        "input": {"nums": [1], "target": 1},
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "Single element, found"
+      },
+      {
+        "input": {"nums": [3, 5, 1], "target": 3},
+        "expected_output": 0,
+        "is_hidden": false,
+        "description": "Target at start of rotated array"
+      },
+      {
+        "input": {"nums": [5, 1, 3], "target": 3},
+        "expected_output": 2,
+        "is_hidden": true,
+        "description": "Target at end"
+      },
+      {
+        "input": {"nums": [6, 7, 8, 1, 2, 3, 4, 5], "target": 8},
+        "expected_output": 2,
+        "is_hidden": true,
+        "description": "Target in left sorted portion"
+      },
+      {
+        "input": {"nums": [4, 5, 6, 7, 0, 1, 2], "target": 4},
+        "expected_output": 0,
+        "is_hidden": true,
+        "description": "Target is pivot element"
+      },
+      {
+        "input": {"nums": [2, 3, 4, 5, 6, 7, 1], "target": 1},
+        "expected_output": 6,
+        "is_hidden": true,
+        "description": "Min at last index"
+      }
+    ]
+  },
+  {
+    "id": "merge-intervals",
+    "title": "Merge Intervals",
+    "topic": "sorting-searching",
+    "difficulty": "medium",
+    "description": "Given an array of intervals where intervals[i] = [starti, endi], merge all overlapping intervals, and return an array of the non-overlapping intervals that cover all the intervals in the input.\n\nExample 1:\nInput: intervals = [[1,3],[2,6],[8,10],[15,18]]\nOutput: [[1,6],[8,10],[15,18]]\nExplanation: Since intervals [1,3] and [2,6] overlap, merge them into [1,6].\n\nExample 2:\nInput: intervals = [[1,4],[4,5]]\nOutput: [[1,5]]\nExplanation: Intervals [1,4] and [4,5] are considered overlapping.",
+    "starter_code": "def merge(intervals: list[list[int]]) -> list[list[int]]:\n    pass",
+    "time_limit_minutes": 20,
+    "optimal_time_complexity": "O(n log n)",
+    "optimal_space_complexity": "O(n)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "If the intervals were sorted by start time, when exactly do two consecutive intervals overlap?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Sort intervals by start time, then sweep: maintain a current merged interval and extend it whenever the next interval overlaps; otherwise, push the current interval and start a new one."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Sort intervals by start value.\n2. Initialize result with the first interval as current.\n3. For each subsequent interval: if its start <= current end, extend current end to max(current end, interval end).\n4. Else append current to result and set current = interval.\n5. Append the last current. Return result."
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {"intervals": [[1, 3], [2, 6], [8, 10], [15, 18]]},
+        "expected_output": [[1, 6], [8, 10], [15, 18]],
+        "is_hidden": false,
+        "description": "Standard overlap merge"
+      },
+      {
+        "input": {"intervals": [[1, 4], [4, 5]]},
+        "expected_output": [[1, 5]],
+        "is_hidden": false,
+        "description": "Adjacent intervals touching at endpoint"
+      },
+      {
+        "input": {"intervals": [[1, 4]]},
+        "expected_output": [[1, 4]],
+        "is_hidden": false,
+        "description": "Single interval"
+      },
+      {
+        "input": {"intervals": [[1, 4], [2, 3]]},
+        "expected_output": [[1, 4]],
+        "is_hidden": false,
+        "description": "One interval fully inside another"
+      },
+      {
+        "input": {"intervals": [[1, 2], [3, 4], [5, 6]]},
+        "expected_output": [[1, 2], [3, 4], [5, 6]],
+        "is_hidden": false,
+        "description": "No overlaps"
+      },
+      {
+        "input": {"intervals": [[1, 10], [2, 3], [4, 5]]},
+        "expected_output": [[1, 10]],
+        "is_hidden": true,
+        "description": "All intervals inside first"
+      },
+      {
+        "input": {"intervals": [[2, 6], [1, 3], [8, 10], [15, 18]]},
+        "expected_output": [[1, 6], [8, 10], [15, 18]],
+        "is_hidden": true,
+        "description": "Unsorted input"
+      },
+      {
+        "input": {"intervals": [[1, 4], [0, 4]]},
+        "expected_output": [[0, 4]],
+        "is_hidden": true,
+        "description": "First interval starts later"
+      },
+      {
+        "input": {"intervals": [[1, 3], [2, 4], [3, 5], [4, 6]]},
+        "expected_output": [[1, 6]],
+        "is_hidden": true,
+        "description": "Chain of overlapping intervals"
+      }
+    ]
+  },
+  {
+    "id": "kth-largest-element-in-array",
+    "title": "Kth Largest Element in an Array",
+    "topic": "sorting-searching",
+    "difficulty": "medium",
+    "description": "Given an integer array nums and an integer k, return the kth largest element in the array.\n\nNote that it is the kth largest element in sorted order, not the kth distinct element.\n\nYou must solve it in O(n) average time complexity.\n\nExample 1:\nInput: nums = [3,2,1,5,6,4], k = 2\nOutput: 5\n\nExample 2:\nInput: nums = [3,2,3,1,2,4,5,5,6], k = 4\nOutput: 4",
+    "starter_code": "def find_kth_largest(nums: list[int], k: int) -> int:\n    pass",
+    "time_limit_minutes": 25,
+    "optimal_time_complexity": "O(n)",
+    "optimal_space_complexity": "O(1)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "Sorting gives O(n log n). Can you find the kth largest without fully sorting the array?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Use a min-heap of size k: iterate through nums, pushing each element onto the heap; if the heap exceeds size k, pop the minimum. The heap root is the kth largest when done. Alternatively, quickselect gives O(n) average."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "Heap approach:\n1. Initialize an empty min-heap.\n2. For each num in nums: push num. If heap size > k, pop the minimum.\n3. Return the heap root (heap[0]).\n\nAlternatively use Python's heapq.nlargest(k, nums)[-1]."
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {"nums": [3, 2, 1, 5, 6, 4], "k": 2},
+        "expected_output": 5,
+        "is_hidden": false,
+        "description": "2nd largest"
+      },
+      {
+        "input": {"nums": [3, 2, 3, 1, 2, 4, 5, 5, 6], "k": 4},
+        "expected_output": 4,
+        "is_hidden": false,
+        "description": "4th largest with duplicates"
+      },
+      {
+        "input": {"nums": [1], "k": 1},
+        "expected_output": 1,
+        "is_hidden": false,
+        "description": "Single element"
+      },
+      {
+        "input": {"nums": [7, 6, 5, 4, 3, 2, 1], "k": 5},
+        "expected_output": 3,
+        "is_hidden": false,
+        "description": "Reverse sorted array"
+      },
+      {
+        "input": {"nums": [1, 2, 3, 4, 5], "k": 1},
+        "expected_output": 5,
+        "is_hidden": false,
+        "description": "Largest element"
+      },
+      {
+        "input": {"nums": [1, 2, 3, 4, 5], "k": 5},
+        "expected_output": 1,
+        "is_hidden": true,
+        "description": "Smallest element (kth = n)"
+      },
+      {
+        "input": {"nums": [2, 2, 2, 2], "k": 2},
+        "expected_output": 2,
+        "is_hidden": true,
+        "description": "All duplicates"
+      },
+      {
+        "input": {"nums": [-1, -2, -3, -4, -5], "k": 2},
+        "expected_output": -2,
+        "is_hidden": true,
+        "description": "All negatives"
+      },
+      {
+        "input": {"nums": [100, 10, 1000, 50, 500], "k": 3},
+        "expected_output": 100,
+        "is_hidden": true,
+        "description": "Varied magnitudes"
+      }
+    ]
+  },
+  {
+    "id": "find-median-from-data-stream",
+    "title": "Find Median From Data Stream",
+    "topic": "sorting-searching",
+    "difficulty": "hard",
+    "description": "Given a list of integers nums representing a stream of numbers arriving one by one, return a list of medians where the ith median is the median of the first i+1 numbers.\n\nThe median is the middle value in an ordered integer list. If the size is even, the median is the mean of the two middle values (returned as a float).\n\nExample 1:\nInput: nums = [2, 3, 4]\nOutput: [2.0, 2.5, 3.0]\nExplanation: After [2], median=2.0. After [2,3], median=2.5. After [2,3,4], median=3.0.\n\nExample 2:\nInput: nums = [1, 2]\nOutput: [1.0, 1.5]",
+    "starter_code": "def find_median_stream(nums: list[int]) -> list[float]:\n    pass",
+    "time_limit_minutes": 30,
+    "optimal_time_complexity": "O(n log n)",
+    "optimal_space_complexity": "O(n)",
+    "hints": [
+      {
+        "level": "NUDGE",
+        "text": "After each number arrives you need to find the median quickly. What if you kept the lower half and upper half of the numbers in separate structures?"
+      },
+      {
+        "level": "TECHNIQUE",
+        "text": "Two heaps: a max-heap for the lower half and a min-heap for the upper half. Keep them balanced (size difference ≤ 1). The median is either the top of the larger heap or the average of both tops."
+      },
+      {
+        "level": "PSEUDOCODE",
+        "text": "1. Maintain max-heap lo (lower half, store negated values) and min-heap hi (upper half).\n2. For each num: push to lo, then balance by popping lo-max to hi. If len(hi) > len(lo), pop hi-min back to lo.\n3. Compute median: if len(lo) == len(hi), return (-lo[0] + hi[0]) / 2.0. Else return float(-lo[0]).\n4. Collect and return all medians."
+      }
+    ],
+    "test_cases": [
+      {
+        "input": {"nums": [2, 3, 4]},
+        "expected_output": [2.0, 2.5, 3.0],
+        "is_hidden": false,
+        "description": "Basic odd-even sequence"
+      },
+      {
+        "input": {"nums": [1, 2]},
+        "expected_output": [1.0, 1.5],
+        "is_hidden": false,
+        "description": "Two elements"
+      },
+      {
+        "input": {"nums": [5]},
+        "expected_output": [5.0],
+        "is_hidden": false,
+        "description": "Single element"
+      },
+      {
+        "input": {"nums": [3, 1, 2]},
+        "expected_output": [3.0, 2.0, 2.0],
+        "is_hidden": false,
+        "description": "Decreasing then increasing"
+      },
+      {
+        "input": {"nums": [1, 1, 1]},
+        "expected_output": [1.0, 1.0, 1.0],
+        "is_hidden": false,
+        "description": "All same values"
+      },
+      {
+        "input": {"nums": [6, 5, 4, 3, 2, 1]},
+        "expected_output": [6.0, 5.5, 5.0, 4.5, 4.0, 3.5],
+        "is_hidden": true,
+        "description": "Decreasing sequence"
+      },
+      {
+        "input": {"nums": [1, 2, 3, 4, 5, 6]},
+        "expected_output": [1.0, 1.5, 2.0, 2.5, 3.0, 3.5],
+        "is_hidden": true,
+        "description": "Increasing sequence"
+      },
+      {
+        "input": {"nums": [-5, -3, -1, 0, 2, 4]},
+        "expected_output": [-5.0, -4.0, -3.0, -2.0, -1.0, -0.5],
+        "is_hidden": true,
+        "description": "Mix of negatives and positives"
+      },
+      {
+        "input": {"nums": [41, 35, 62, 5, 97, 108]},
+        "expected_output": [41.0, 38.0, 41.0, 38.0, 41.0, 51.5],
+        "is_hidden": true,
+        "description": "Unordered larger values"
+      }
+    ]
   }
 ]

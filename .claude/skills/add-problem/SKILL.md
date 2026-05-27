@@ -35,7 +35,38 @@ Ask the user for anything missing: title, topic, difficulty, problem statement (
 - `return_type`: `"TypeName"` — when the function returns a custom type.
 - `unordered_output`: `true` — when any valid ordering of the output is correct (e.g. Two Sum indices).
 
-**Custom types are limited to `ListNode` and `TreeNode`** (registered in `src/verifier/type_registry.py`). If the problem needs a different custom type, you must first add a `TypeSpec` (class + builder + serializer) to `TYPE_REGISTRY` there — do not reference an unregistered type.
+**Registered custom types: `ListNode`, `TreeNode`, `GraphNode`** (in `src/verifier/type_registry.py`). Adding a new type requires a `TypeSpec` entry there first.
+
+## 3a. Graph and grid representation
+
+Most graph/grid problems need **no custom type**:
+- **Adjacency list** (`graph: list[list[int]]` where `graph[i]` lists node `i`'s neighbors): plain `list[list[int]]` — no `param_types` entry. JSON round-trips fine.
+- **Edge list** (`n: int, edges: list[list[int]]`): same — no custom type.
+- **2D grid / matrix** (`grid: list[list[int]]` or `list[list[str]]`): same.
+- **Object graph** (clone-graph style, where the signature receives/returns a `GraphNode`): use `param_types: {"node": "GraphNode"}` and `return_type: "GraphNode"`. The builder takes an adjacency list where `adj[i]` contains 1-based `val` values of node `i+1`'s neighbors (e.g. `adj = [[2, 4], [1, 3]]` means node 1's neighbors are nodes 2 and 4).
+
+Prefer **deterministic output** (return an int, bool, or sorted list) to avoid unordered comparison issues with nested lists.
+
+## 3b. Per-topic difficulty coverage (MANDATORY)
+
+Every canonical topic must have **at least one easy, one medium, and one hard** problem. Before authoring, check which tiers are missing: `test_each_topic_has_easy_medium_and_hard` in `tests/test_bank.py` fails until all tiers are filled. Fill the most-needed tier first.
+
+## 3c. Input size and recursion constraints (sandbox limits)
+
+The sandbox enforces: 5-second timeout, 256 MB memory, Python's default ~1000-frame recursion limit.
+
+- For recursive reference solutions (e.g. tree DFS): keep test-case inputs shallow enough that recursion depth stays under ~500 frames. For deep inputs (linked lists with 1000+ nodes, deep trees), prefer an **iterative** reference solution.
+- Cap large hidden test inputs so the optimal solution finishes comfortably in 1 second.
+
+## 3d. Reference solution requirement (CI gate)
+
+Every problem added to `problems.json` **must** have a corresponding entry in `tests/reference_solutions.py` (`REFERENCE_SOLUTIONS` dict) added in the **same commit**. `test_all_problems_have_reference_solutions` in `tests/test_problem_correctness.py` fails otherwise.
+
+After adding the reference solution, run:
+```bash
+pytest tests/test_problem_correctness.py -k "<new-problem-id>" -v
+```
+to confirm all expected outputs are correct before committing.
 
 ## 4. Hints — exactly 3, Socratic escalation
 
@@ -66,4 +97,8 @@ Each: `{"input": {<param>: <value>, ...}, "expected_output": <value>, "is_hidden
    ```bash
    pytest tests/test_bank.py -q
    ```
-4. Confirm the loaded `id` appears in the printed list and tests pass before reporting done.
+4. Run the correctness harness:
+   ```bash
+   pytest tests/test_problem_correctness.py -q
+   ```
+5. Confirm the loaded `id` appears in the printed list and all tests pass before reporting done.

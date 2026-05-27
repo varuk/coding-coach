@@ -63,7 +63,8 @@ class TestTopicStats:
         if len(arrays) > 1:
             _record(tracker, bank, arrays[1].id, solved=False)
         stats = tracker.get_topic_stats()["arrays"]
-        expected = 1 / len(arrays) if len(arrays) > 1 else 1.0
+        # solve_rate = solved_sessions / total_sessions
+        expected = 1.0 if len(arrays) == 1 else 0.5
         assert stats.solve_rate == pytest.approx(expected)
 
     def test_weakness_picks_lowest_solve_rate(
