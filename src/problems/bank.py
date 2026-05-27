@@ -85,6 +85,9 @@ class ProblemBank:
         topics: set[str] = {problem.topic for problem in self._problems}
         return sorted(topics)
 
+    def get_problem_by_id(self, problem_id: str) -> Problem | None:
+        return next((p for p in self._problems if p.id == problem_id), None)
+
     def select_problem(
         self,
         topic: str,

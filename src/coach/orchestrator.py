@@ -1,16 +1,19 @@
 from __future__ import annotations
 
 import asyncio
+import datetime
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
+from src.analytics.tracker import ProgressTracker
 from src.coach.coach_writer import update_coach_md
 from src.coach.models import ComplexityResult, HintLevel, Problem, ProblemResult, Session, SessionState, TestResults
 from src.coach.watcher import FileChangeEvent, MagicCommand
-from src.coach.workspace import SOLUTION_FILENAME
+from src.coach.workspace import SOLUTION_FILENAME, build_solution_file
 from src.complexity.analyzer import ComplexityAnalyzer
 from src.hints.engine import HintEngine
+from src.problems.bank import ProblemBank
 from src.verifier.runner import _format_test_results, run_tests
 
 MAX_PREBAKED_HINTS: int = 3
@@ -44,22 +47,39 @@ def _analyze_progress(current_code: str, starter_code: str, recent_diffs: list[s
 
 
 class Orchestrator:
-    def __init__(self, problem: Problem, workspace_path: Path, session: Session) -> None:
-        self._problem = problem
+    def __init__(
+        self,
+        problem: Problem,
+        workspace_path: Path,
+        session: Session,
+        bank: ProblemBank,
+        tracker: ProgressTracker,
+    ) -> None:
         self._workspace_path = workspace_path
         self._session = session
+        self._bank = bank
+        self._tracker = tracker
+        self._stop_requested: bool = False
+        self._hint_engine = HintEngine()
+        self._complexity_analyzer = ComplexityAnalyzer()
+        self._last_programmatic_write: str | None = None
+        self._start_problem(problem)
+
+    def _start_problem(self, problem: Problem) -> None:
+        self._problem = problem
         self._state = SessionState.PRESENTING
-        self._current_code: str = (workspace_path / SOLUTION_FILENAME).read_text(encoding="utf-8")
         self._hints_delivered: list[str] = []
         self._complexity_cache: ComplexityResult | None = None
         self._test_results: str | None = None
         self._attempt_count: int = 0
+        self._problem_solved: bool = False
         self._problem_start_time: float = time.monotonic()
         self._recent_diffs: list[str] = []
-        self._stop_requested: bool = False
-        self._problem_solved: bool = False
-        self._hint_engine = HintEngine()
-        self._complexity_analyzer = ComplexityAnalyzer()
+
+        solution_contents = build_solution_file(problem)
+        (self._workspace_path / SOLUTION_FILENAME).write_text(solution_contents, encoding="utf-8")
+        self._current_code = solution_contents
+        self._last_programmatic_write = solution_contents
 
         self._write_coach_md()
 
@@ -69,6 +89,14 @@ class Orchestrator:
 
     async def on_file_change(self, event: FileChangeEvent) -> None:
         if event.is_idle:
+            return
+
+        if (
+            event.magic_command is None
+            and self._last_programmatic_write is not None
+            and event.new_content == self._last_programmatic_write
+        ):
+            self._last_programmatic_write = None
             return
 
         self._current_code = event.new_content
@@ -88,9 +116,9 @@ class Orchestrator:
         elif command == MagicCommand.SUBMIT:
             await self._handle_submit()
         elif command == MagicCommand.NEXT:
-            self._handle_next()
+            await self._handle_next()
         elif command == MagicCommand.END:
-            self._handle_end()
+            await self._handle_end()
         elif command == MagicCommand.SOLUTION:
             self._handle_solution()
 
@@ -156,14 +184,28 @@ class Orchestrator:
 
         self._write_coach_md()
 
-    def _handle_next(self) -> None:
-        self._record_problem_result(solved=self._problem_solved)
-        self._state = SessionState.COMPLETE
-        self._write_coach_md()
-        self._stop_requested = True
+    async def _handle_next(self) -> None:
+        await self._record_problem_result(solved=self._problem_solved)
+        next_problem = self._next_problem()
+        if next_problem is None:
+            await self._finish_session()
+            return
+        self._start_problem(next_problem)
 
-    def _handle_end(self) -> None:
-        self._record_problem_result(solved=self._problem_solved)
+    async def _handle_end(self) -> None:
+        await self._record_problem_result(solved=self._problem_solved)
+        await self._finish_session()
+
+    def _next_problem(self) -> Problem | None:
+        for candidate in self._tracker.recommend_problems(self._bank, n=3):
+            if candidate.id != self._problem.id:
+                return candidate
+        return None
+
+    async def _finish_session(self) -> None:
+        self._session.total_time = datetime.datetime.now() - self._session.timestamp
+        loop = asyncio.get_running_loop()
+        await loop.run_in_executor(None, self._tracker.record_session, self._session)
         self._state = SessionState.COMPLETE
         self._write_coach_md()
         self._stop_requested = True
@@ -190,9 +232,15 @@ class Orchestrator:
         _ = progress  # logged here; richer UI coming in Phase 8
         self._write_coach_md()
 
-    def _record_problem_result(self, *, solved: bool) -> None:
-        import datetime
+    @property
+    def session(self) -> Session:
+        return self._session
 
+    @property
+    def tracker(self) -> ProgressTracker:
+        return self._tracker
+
+    async def _record_problem_result(self, *, solved: bool) -> None:
         elapsed = time.monotonic() - self._problem_start_time
         result = ProblemResult(
             problem_id=self._problem.id,
@@ -203,6 +251,10 @@ class Orchestrator:
             complexity_analysis=self._complexity_cache,
         )
         self._session.problems_attempted.append(result)
+        loop = asyncio.get_running_loop()
+        await loop.run_in_executor(
+            None, self._tracker.record_attempt, self._session.id, result, self._problem
+        )
 
     def _write_coach_md(self) -> None:
         update_coach_md(

@@ -26,7 +26,7 @@ def _make_session_id() -> str:
     return uuid.uuid4().hex[:12]
 
 
-def _build_starter_code(problem: Problem) -> str:
+def build_solution_file(problem: Problem) -> str:
     return MAGIC_COMMANDS_HEADER + problem.starter_code + "\n"
 
 
@@ -52,7 +52,7 @@ def create_workspace(problem: Problem) -> Path:
     workspace_path.mkdir(parents=True, exist_ok=True)
 
     solution_path = workspace_path / SOLUTION_FILENAME
-    solution_path.write_text(_build_starter_code(problem), encoding="utf-8")
+    solution_path.write_text(build_solution_file(problem), encoding="utf-8")
 
     coach_md_path = workspace_path / COACH_MD_FILENAME
     coach_md_path.write_text(_build_initial_coach_md(problem), encoding="utf-8")

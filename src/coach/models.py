@@ -6,6 +6,9 @@ from enum import Enum
 from typing import Any
 
 
+DIFFICULTY_ORDER: tuple[str, ...] = ("easy", "medium", "hard")
+
+
 class HintLevel(str, Enum):
     NUDGE = "NUDGE"
     TECHNIQUE = "TECHNIQUE"
@@ -98,3 +101,21 @@ class Session:
     problems_attempted: list[ProblemResult]
     total_time: timedelta
     weakness_areas: dict[str, float]  # topic → solve_rate
+
+
+@dataclass
+class TopicStats:
+    topic: str
+    total_attempted: int
+    total_solved: int
+    solve_rate: float
+    avg_time_seconds: float
+    avg_hints: float
+
+
+@dataclass
+class PatternReport:
+    per_topic: dict[str, TopicStats]
+    weakest_topic: str | None
+    most_hinted_topic: str | None
+    avg_time_by_difficulty: dict[str, float]

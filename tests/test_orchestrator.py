@@ -59,8 +59,19 @@ def mock_run_tests():
 
 
 @pytest.fixture()
-def problem():
-    bank = ProblemBank()
+def bank():
+    return ProblemBank()
+
+
+@pytest.fixture()
+def tracker():
+    from src.analytics.tracker import ProgressTracker
+
+    return ProgressTracker(Path(":memory:"))
+
+
+@pytest.fixture()
+def problem(bank):
     return bank.select_problem(topic="arrays", difficulty="easy")
 
 
@@ -76,9 +87,9 @@ def session():
 
 
 @pytest.fixture()
-def orchestrator(problem, session, tmp_path):
+def orchestrator(problem, session, bank, tracker, tmp_path):
     workspace_path = create_workspace(problem)
-    return Orchestrator(problem, workspace_path, session)
+    return Orchestrator(problem, workspace_path, session, bank, tracker)
 
 
 def _change_event(
@@ -134,9 +145,9 @@ class TestOrchestratorInit:
     def test_initial_state_is_presenting(self, orchestrator: Orchestrator) -> None:
         assert orchestrator._state == SessionState.PRESENTING
 
-    def test_coach_md_created(self, problem, session) -> None:
+    def test_coach_md_created(self, problem, session, bank, tracker) -> None:
         workspace_path = create_workspace(problem)
-        orch = Orchestrator(problem, workspace_path, session)
+        orch = Orchestrator(problem, workspace_path, session, bank, tracker)
         assert (workspace_path / "COACH.md").exists()
 
     def test_no_hints_on_start(self, orchestrator: Orchestrator) -> None:
@@ -285,9 +296,11 @@ class TestEndAndNext:
         asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.END)))
         assert len(session.problems_attempted) == 1
 
-    def test_next_requests_stop(self, orchestrator: Orchestrator) -> None:
+    def test_next_loads_another_problem(self, orchestrator: Orchestrator, problem) -> None:
         asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.NEXT)))
-        assert orchestrator.stop_requested is True
+        assert orchestrator.stop_requested is False
+        assert orchestrator._state == SessionState.PRESENTING
+        assert orchestrator._problem.id != problem.id
 
     def test_next_records_problem_result(self, orchestrator: Orchestrator, session: Session) -> None:
         asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.NEXT)))

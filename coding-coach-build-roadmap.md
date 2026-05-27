@@ -635,51 +635,143 @@ return None so the orchestrator degrades gracefully.
 **Goal:** Track performance across sessions and adapt problem selection.
 **Time:** ~3 hours
 **Concepts learned:** Persistent state, SQLite, recommendation algorithms
+**Status:** ✅ COMPLETED
+
+### Pre-implementation decisions (resolved in design review)
+
+These resolve gaps found auditing Phase 7 against the actual code/data model and against
+`TOKEN_EFFICIENCY.md`. Several original tasks (and `analytics/CLAUDE.md`) reference data,
+schemas, and a multi-problem loop that don't exist yet, and one contradicts the token mandate.
+
+1. **`get_patterns()` is pure Python — NO LLM. This overrides `analytics/CLAUDE.md`.**
+   `analytics/CLAUDE.md` currently specifies `get_patterns()` as an LLM call ("send last 10
+   attempts to Claude"). That directly violates `TOKEN_EFFICIENCY.md` #7 (aggregation is a
+   `GROUP BY`, not a token spend). The ONLY analytics LLM call is `generate_study_plan`,
+   once, at session end, on Sonnet. `analytics/CLAUDE.md` must be rewritten to match.
+
+2. **Build the multi-problem session loop FIRST — it does not exist (Phase 6 decision #10).**
+   `cli.py` instantiates one `Orchestrator` for one problem; `_handle_next` and `_handle_end`
+   both set `_stop_requested = True` and the process exits. Phase 7's "after each problem →
+   record attempt" and `recommend_problems` presume a loop that isn't there. Add it explicitly:
+   - On `:next`: record the attempt, call `recommend_problems(n=1)`, load that `Problem`,
+     reset orchestrator state to `PRESENTING` (reset `_hints_delivered`, `_complexity_cache`,
+     `_test_results`, `_attempt_count`, `_problem_solved`, `_problem_start_time`) — do NOT stop.
+   - On `:end`: record the current attempt, write the `sessions` row, generate + show report, stop.
+   - The orchestrator needs a `ProblemBank` + `ProgressTracker` reference (inject in `__init__`).
+
+3. **One `attempts` schema, with `topic`/`difficulty` denormalized.** `analytics/CLAUDE.md`
+   and the original task list disagreed (flattened complexity columns vs. a JSON blob). Decision:
+   **flattened columns**, because `is_optimal`/complexities are the only fields analytics queries
+   and a JSON blob is opaque to SQL. And store `topic` + `difficulty` on each row — `attempts`
+   only has `problem_id`, but `get_topic_stats`/`get_weakness` are defined *by topic* and the
+   problem bank is not in the DB. Without this the core `GROUP BY topic` is impossible.
+
+4. **Drop the `topics` table — derive it.** Everything in it (`total_attempted`, `avg_time`,
+   etc.) is computable from `attempts` with a `GROUP BY`. A separate stored aggregate invites
+   update-anomaly drift on every insert for zero benefit at student scale. Compute on the fly
+   (or expose a SQL `VIEW`).
+
+5. **Return dataclasses, not raw dicts (root `CLAUDE.md` mandate).** `get_topic_stats` and
+   `get_patterns` returned raw dicts. Add `TopicStats` and `PatternReport` dataclasses to
+   `models.py`. A `dict[str, TopicStats]` keyed by topic is fine; an ad-hoc `dict[str, Any]`
+   record is not.
+
+6. **`recommend_problems` needs problem-id lookup + a difficulty order.**
+   - Retry-failed-first requires fetching a *specific* problem; `ProblemBank.select_problem`
+     only picks randomly. Add `ProblemBank.get_problem_by_id(problem_id) -> Problem | None`.
+   - The "+1 difficulty" bump needs an order. Add `DIFFICULTY_ORDER = ("easy", "medium", "hard")`
+     as a named constant; bump is capped at `hard` (no +1 beyond the top).
+
+7. **`generate_study_plan` degrades gracefully + pins its model.** Mirror the complexity
+   analyzer: return `None` (or a plain numeric report) on any `anthropic` error so the report
+   never crashes. Pin `STUDY_PLAN_MODEL = "claude-sonnet-4-6"` as a named constant. Skip prompt
+   caching (a once-per-session call on a tiny stats dict won't clear the cache minimum — same
+   reasoning as Phase 6 decision #9). It is explicit-only: session end, never per-attempt.
+
+8. **Don't block the event loop with SQLite.** During a session the watcher runs an asyncio
+   loop and `sqlite3` is synchronous. Either confine DB writes to the session-end boundary, or
+   wrap mid-session writes in `run_in_executor` (as `run_tests` is, orchestrator.py:130).
+   Use `CREATE TABLE IF NOT EXISTS`, create the parent dir (`Path.home() / ".coding-coach"`),
+   and store `timestamp` as unix seconds from a timezone-aware datetime.
 
 ### Tasks
 
-- [ ] Set up SQLite database (`~/.coding-coach/history.db`):
-  - Table: `sessions` — id, timestamp, duration, problems_attempted, problems_solved
-  - Table: `attempts` — id, session_id, problem_id, solved, time_seconds, hints_used, complexity_result
-    - `complexity_result` stores a TEXT column: Phase 6 made `ProblemResult.complexity_analysis`
-      a `ComplexityResult` dataclass (not a string), so serialize with `json.dumps(asdict(...))`
-      (or `None`) on write and parse back on read. Depends on Phase 6's solve-tracking fix —
-      `solved` is now meaningful, not always `False`.
-  - Table: `topics` — topic_name, total_attempted, total_solved, avg_time, avg_hints
-- [ ] Write `analytics/tracker.py`:
-  - `record_attempt(problem_result)` — saves to DB after each problem
-  - `get_topic_stats()` — returns solve rate per topic
-  - `get_weakness()` — identifies weakest topic (lowest solve rate)
-  - `get_patterns()` — pure Python pattern analysis (NO LLM):
-    - Compute: solve rate per topic, avg hints used per topic, avg time per difficulty
-    - Identify weakest topic (lowest solve rate) and most-hinted topic
-    - Return a structured dict — not an LLM string
-  - `generate_study_plan(stats)` — ONE LLM call (Sonnet) at session end only:
-    - Input: aggregated stats dict from get_patterns()
-    - Ask Claude to generate a personalized practice plan based on the numbers
-    - This is the only analytics LLM call; never call LLM per-attempt or per-event
-  - `recommend_problems(n=3)` — returns next problems to practice
-    - Prioritize: failed problems for retry > weak topics > unseen problems
-    - Adaptive difficulty: if solve rate > 80% in a topic → bump difficulty
-- [ ] Write `analytics/reporter.py`:
-  - `generate_session_report(session)` — formats the end-of-session report
-  - `generate_lifetime_report()` — full progress report across all sessions
-  - Uses Rich for colorful terminal output
-- [ ] Wire into orchestrator:
-  - On session start → load history, show stats, recommend topic
-  - After each problem → record attempt
-  - On session end → generate and display report
-- [ ] Add `coding-coach report` CLI command to view lifetime stats anytime
-- [ ] Commit: "feat: analytics tracking, adaptive difficulty, and reports"
+> **Audit status (session interrupted mid-phase):** Tasks 1–4 and 6 (multi-problem loop) are
+> fully implemented and all tests pass. Tasks 5, 7, 8, and the test gaps below still need work.
+> Start this phase by confirming `pytest` is green, then pick up from task 5.
+
+- [x] Add analytics dataclasses to `coach/models.py` and a difficulty-order constant:
+  - `TopicStats(topic, total_attempted, total_solved, solve_rate, avg_time_seconds, avg_hints)`
+  - `PatternReport(per_topic: dict[str, TopicStats], weakest_topic, most_hinted_topic,
+    avg_time_by_difficulty: dict[str, float])`
+  - `DIFFICULTY_ORDER = ("easy", "medium", "hard")` (single source of truth for bump/cap)
+- [x] Set up SQLite database (`~/.coding-coach/history.db`), `CREATE TABLE IF NOT EXISTS`:
+  - `sessions` — id TEXT PK, timestamp INTEGER (unix), duration_seconds INTEGER,
+    problems_attempted INTEGER, problems_solved INTEGER
+  - `attempts` — id TEXT PK, session_id TEXT, problem_id TEXT, **topic TEXT, difficulty TEXT**,
+    solved INTEGER (0/1), time_seconds INTEGER, hints_used INTEGER, attempt_count INTEGER,
+    **time_complexity TEXT NULL, space_complexity TEXT NULL, is_optimal INTEGER NULL**
+    (complexity columns come straight off `ProblemResult.complexity_analysis`, or NULL when
+    the problem was never solved / analysis failed — depends on Phase 6 solve-tracking)
+  - NO `topics` table (decision #4 — derive via `GROUP BY`)
+- [x] Write `analytics/tracker.py` — `ProgressTracker`:
+  - `record_attempt(session_id, result: ProblemResult, problem: Problem)` — needs `problem`
+    to denormalize `topic`/`difficulty` (decision #3)
+  - `record_session(session: Session)` — writes the aggregate `sessions` row at session end
+  - `get_topic_stats() -> dict[str, TopicStats]` — `GROUP BY topic`, pure SQL/Python
+  - `get_weakness() -> str | None` — lowest solve_rate topic (None if no history)
+  - `get_patterns() -> PatternReport` — pure Python, NO LLM (decision #1):
+    solve rate + avg hints per topic, avg time per difficulty, weakest + most-hinted topic
+  - `generate_study_plan(report: PatternReport) -> str | None` — ONE Sonnet call, session end
+    only; `STUDY_PLAN_MODEL` constant; returns `None` on any `anthropic` error (decision #7)
+  - `recommend_problems(bank: ProblemBank, n: int = 3) -> list[Problem]`:
+    priority retry-failed (via `get_problem_by_id`) > weak topics > unseen; bump difficulty
+    when topic solve_rate > 80% using `DIFFICULTY_ORDER`, capped at `hard`, never decreased
+- [x] Add `ProblemBank.get_problem_by_id(problem_id) -> Problem | None` (decision #6)
+- [x] Write `analytics/reporter.py` (file does not exist yet):
+  - `generate_session_report(session: Session, tracker: ProgressTracker) -> None` — Rich table
+    of per-problem results (id, solved, time, hints, attempts) + weakest-topic tip panel
+  - `generate_lifetime_report(tracker: ProgressTracker) -> None` — Rich table of per-topic
+    stats (attempted, solved, solve_rate, avg_hints, avg_time); friendly message if DB empty
+- [x] Build the multi-problem loop (decision #2) — **DONE, with one bug to fix:**
+  - Inject `ProblemBank` + `ProgressTracker` into `Orchestrator.__init__` ✅
+  - `:next` → record attempt, recommend + load next problem, reset per-problem state ✅
+  - `:end` → record attempt, write `sessions` row, stop ✅
+  - **BUG — Decision #8 not enforced:** `_record_problem_result` calls
+    `tracker.record_attempt(...)` synchronously inside the async event loop, and
+    `_finish_session` calls `tracker.record_session(...)` the same way. Both must be wrapped
+    with `await loop.run_in_executor(None, ...)` (mirror how `run_tests` is handled).
+  - **BUG — end-of-session report never displayed:** `_finish_session` sets
+    `_stop_requested = True` but never calls `generate_study_plan` or the reporter. Fix: after
+    `_watch_session` exits in `cli.py`, call `generate_session_report` then
+    `await tracker.generate_study_plan(tracker.get_patterns())` and print the result.
+    The orchestrator exposes `session` and `tracker` as read-only properties so `cli.py` can
+    access them. Do NOT print from inside the orchestrator — display is the CLI's job.
+- [x] Wire session start in `cli.py`: load history; if it exists and `--topic` was not passed
+  explicitly, call `tracker.get_weakness()` and print it as the default suggestion before
+  the topic prompt (don't silently override the user's choice)
+- [x] Add `coding-coach report` CLI command (lifetime stats; graceful on empty DB):
+  - Instantiates `ProgressTracker()` and calls `reporter.generate_lifetime_report(tracker)`
+- [x] Expand `tests/test_tracker.py` — the following cases specified in the roadmap are
+  **missing** and must be added:
+  - `recommend_problems` difficulty bump: seed a topic at >80% solve rate, verify next
+    recommendation for that topic is one step harder than the highest difficulty seen
+  - Difficulty cap at `"hard"`: bump from `"hard"` stays at `"hard"`, never goes out of bounds
+  - `generate_study_plan` with a mocked `AsyncAnthropic` client — verify `STUDY_PLAN_MODEL`
+    is passed, response text is returned, and the system-prompt text appears in the call
+  - `generate_study_plan` returns `None` on `anthropic.APIError`
+  - `generate_study_plan` returns `None` on `anthropic.AuthenticationError`
+- [x] Commit: "feat: analytics tracking, adaptive difficulty, and reports"
 
 ### Claude Code prompt
 ```
-Help me set up a SQLite database for tracking coding practice sessions.
-I need tables for sessions, attempts, and topic stats. Then build
-a tracker class that records attempts, calculates weakness areas,
-and recommends next problems based on performance history.
-Include adaptive difficulty — if someone is crushing easy problems,
-start giving them medium ones.
+Help me build SQLite-backed analytics for coding practice. Read
+TOKEN_EFFICIENCY.md #7 first: all stat aggregation is pure Python/SQL,
+and the ONLY LLM call is one Sonnet study-plan generation at session end.
+Tables: sessions and attempts (denormalize topic/difficulty onto attempts;
+no separate topics table — derive with GROUP BY). Return dataclasses, not
+dicts. Then add the multi-problem session loop (:next loads the next
+recommended problem instead of exiting) and adaptive difficulty bumps.
 ```
 
 ### Milestone

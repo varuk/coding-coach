@@ -9,6 +9,8 @@ import click
 from rich.console import Console
 from rich.prompt import Prompt
 
+from src.analytics.reporter import generate_lifetime_report, generate_session_report
+from src.analytics.tracker import ProgressTracker
 from src.coach.editor import open_editor
 from src.coach.models import Session
 from src.coach.orchestrator import Orchestrator
@@ -35,8 +37,14 @@ def start(topic: str | None, difficulty: str | None, editor: str) -> None:
     """Start a new coaching session."""
     bank = ProblemBank()
     available_topics = bank.get_topics()
+    tracker = ProgressTracker()
 
     if topic is None:
+        weakness = tracker.get_weakness()
+        if weakness:
+            console.print(
+                f"\n[yellow]Tip:[/yellow] Your weakest topic is [bold]{weakness}[/bold] — consider practicing it."
+            )
         console.print("\n[bold]Available topics:[/bold]")
         for t in available_topics:
             console.print(f"  • {t}")
@@ -77,9 +85,22 @@ def start(topic: str | None, difficulty: str | None, editor: str) -> None:
         total_time=datetime.timedelta(0),
         weakness_areas={},
     )
-    orchestrator = Orchestrator(problem, workspace_path, session)
+    orchestrator = Orchestrator(problem, workspace_path, session, bank, tracker)
 
     asyncio.run(_watch_session(workspace_path / "solution.py", orchestrator))
+
+    generate_session_report(orchestrator.session, tracker)
+
+    plan = asyncio.run(tracker.generate_study_plan(tracker.get_patterns()))
+    if plan:
+        console.print(f"\n[bold]Study Plan:[/bold]\n{plan}")
+
+
+@cli.command()
+def report() -> None:
+    """Show lifetime practice statistics."""
+    tracker = ProgressTracker()
+    generate_lifetime_report(tracker)
 
 
 async def _watch_session(solution_path: Path, orchestrator: Orchestrator) -> None:

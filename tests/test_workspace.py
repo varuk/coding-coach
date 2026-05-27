@@ -11,8 +11,8 @@ from src.coach.workspace import (
     MAGIC_COMMANDS_HEADER,
     SOLUTION_FILENAME,
     _build_initial_coach_md,
-    _build_starter_code,
     _make_session_id,
+    build_solution_file,
     create_workspace,
 )
 
@@ -57,17 +57,17 @@ class TestMakeSessionId:
 
 class TestBuildStarterCode:
     def test_contains_magic_commands_header(self, sample_problem: Problem) -> None:
-        assert MAGIC_COMMANDS_HEADER in _build_starter_code(sample_problem)
+        assert MAGIC_COMMANDS_HEADER in build_solution_file(sample_problem)
 
     def test_contains_problem_starter_code(self, sample_problem: Problem) -> None:
-        assert sample_problem.starter_code in _build_starter_code(sample_problem)
+        assert sample_problem.starter_code in build_solution_file(sample_problem)
 
     def test_header_precedes_starter_code(self, sample_problem: Problem) -> None:
-        code = _build_starter_code(sample_problem)
+        code = build_solution_file(sample_problem)
         assert code.index(MAGIC_COMMANDS_HEADER) < code.index(sample_problem.starter_code)
 
     def test_ends_with_newline(self, sample_problem: Problem) -> None:
-        assert _build_starter_code(sample_problem).endswith("\n")
+        assert build_solution_file(sample_problem).endswith("\n")
 
 
 class TestBuildInitialCoachMd:
