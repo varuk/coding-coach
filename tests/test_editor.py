@@ -5,8 +5,8 @@ from unittest.mock import patch
 
 import pytest
 
-from src.coach.editor import _build_editor_command, open_editor
-from src.coach.workspace import COACH_MD_FILENAME, SOLUTION_FILENAME
+from coding_coach.coach.editor import _build_editor_command, open_editor
+from coding_coach.coach.workspace import COACH_MD_FILENAME, SOLUTION_FILENAME
 
 
 class TestBuildEditorCommand:
@@ -35,22 +35,22 @@ class TestBuildEditorCommand:
 
 class TestOpenEditor:
     def test_calls_popen(self, tmp_path: Path) -> None:
-        with patch("src.coach.editor.subprocess.Popen") as mock_popen:
+        with patch("coding_coach.coach.editor.subprocess.Popen") as mock_popen:
             open_editor(tmp_path, editor="code")
         mock_popen.assert_called_once()
 
     def test_popen_receives_editor_in_command(self, tmp_path: Path) -> None:
-        with patch("src.coach.editor.subprocess.Popen") as mock_popen:
+        with patch("coding_coach.coach.editor.subprocess.Popen") as mock_popen:
             open_editor(tmp_path, editor="code")
         cmd = mock_popen.call_args[0][0]
         assert "code" in cmd
 
     def test_raises_runtime_error_when_editor_not_found(self, tmp_path: Path) -> None:
-        with patch("src.coach.editor.subprocess.Popen", side_effect=FileNotFoundError):
+        with patch("coding_coach.coach.editor.subprocess.Popen", side_effect=FileNotFoundError):
             with pytest.raises(RuntimeError, match="not found"):
                 open_editor(tmp_path, editor="nonexistent-editor")
 
     def test_error_message_includes_editor_name(self, tmp_path: Path) -> None:
-        with patch("src.coach.editor.subprocess.Popen", side_effect=FileNotFoundError):
+        with patch("coding_coach.coach.editor.subprocess.Popen", side_effect=FileNotFoundError):
             with pytest.raises(RuntimeError, match="nonexistent-editor"):
                 open_editor(tmp_path, editor="nonexistent-editor")

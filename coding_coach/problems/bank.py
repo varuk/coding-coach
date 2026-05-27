@@ -4,7 +4,7 @@ import json
 import random
 from pathlib import Path
 
-from src.coach.models import Hint, Problem, TestCase
+from coding_coach.coach.models import Hint, Problem, TestCase
 
 PROBLEMS_FILE: Path = Path(__file__).parent / "problems.json"
 
@@ -63,9 +63,7 @@ def _filter_by_topic_and_difficulty(
 ) -> list[Problem]:
     filtered = [p for p in problems if p.topic == topic and p.difficulty == difficulty]
     if not filtered:
-        raise ValueError(
-            f"No problems found for topic {topic!r} with difficulty {difficulty!r}"
-        )
+        raise ValueError(f"No problems found for topic {topic!r} with difficulty {difficulty!r}")
     return filtered
 
 

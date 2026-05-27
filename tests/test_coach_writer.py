@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from src.coach.coach_writer import (
+from coding_coach.coach.coach_writer import (
     STATUS_ICONS,
     _format_hints_section,
     _format_problem_section,
@@ -12,8 +12,8 @@ from src.coach.coach_writer import (
     _format_status_section,
     update_coach_md,
 )
-from src.coach.models import Hint, Problem, TestCase
-from src.coach.workspace import COACH_MD_FILENAME
+from coding_coach.coach.models import Hint, Problem, TestCase
+from coding_coach.coach.workspace import COACH_MD_FILENAME
 
 
 @pytest.fixture
@@ -88,7 +88,9 @@ class TestFormatResultsSection:
 
 
 class TestFormatStatusSection:
-    @pytest.mark.parametrize("status", ["PRESENTING", "CODING", "HINTING", "TESTING", "REVIEWING", "COMPLETE"])
+    @pytest.mark.parametrize(
+        "status", ["PRESENTING", "CODING", "HINTING", "TESTING", "REVIEWING", "COMPLETE"]
+    )
     def test_known_status_shows_correct_icon(self, status: str) -> None:
         section = _format_status_section(status)
         assert STATUS_ICONS[status] in section

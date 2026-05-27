@@ -6,7 +6,7 @@ import re
 
 import anthropic
 
-from src.coach.models import ComplexityResult, Problem
+from coding_coach.coach.models import ComplexityResult, Problem
 
 ANALYSIS_MODEL: str = "claude-haiku-4-5-20251001"
 MAX_ANALYSIS_TOKENS: int = 512
@@ -30,7 +30,7 @@ def _strip_fences(text: str) -> str:
     text = text.strip()
     if "```" in text:
         lines = text.splitlines()
-        inner = [l for l in lines if not l.startswith("```")]
+        inner = [line for line in lines if not line.startswith("```")]
         text = "\n".join(inner).strip()
     return text
 
@@ -109,7 +109,11 @@ class ComplexityAnalyzer:
             return None
 
         required_fields = {
-            "time_complexity", "space_complexity", "explanation", "is_optimal", "improvement_hint"
+            "time_complexity",
+            "space_complexity",
+            "explanation",
+            "is_optimal",
+            "improvement_hint",
         }
         if not required_fields.issubset(data.keys()):
             return None

@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from src.coach.models import ComplexityResult, Hint, Problem, TestCase
-from src.complexity.analyzer import ANALYSIS_MODEL, MAX_ANALYSIS_TOKENS, ComplexityAnalyzer
+from coding_coach.coach.models import ComplexityResult, Hint, Problem, TestCase
+from coding_coach.complexity.analyzer import ANALYSIS_MODEL, MAX_ANALYSIS_TOKENS, ComplexityAnalyzer
 
 
 # ─── Fixtures ─────────────────────────────────────────────────────────────────
@@ -79,13 +79,11 @@ def test_init_with_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.asyncio
-async def test_uses_correct_model(
-    sample_problem: Problem, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_uses_correct_model(sample_problem: Problem, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key")
     mock_create = AsyncMock(return_value=_make_mock_response(_VALID_PAYLOAD))
 
-    with patch("src.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
+    with patch("coding_coach.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_cls.return_value = mock_client
@@ -103,7 +101,7 @@ async def test_uses_max_analysis_tokens(
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key")
     mock_create = AsyncMock(return_value=_make_mock_response(_VALID_PAYLOAD))
 
-    with patch("src.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
+    with patch("coding_coach.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_cls.return_value = mock_client
@@ -121,7 +119,7 @@ async def test_block1_has_cache_control_block2_does_not(
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key")
     mock_create = AsyncMock(return_value=_make_mock_response(_VALID_PAYLOAD))
 
-    with patch("src.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
+    with patch("coding_coach.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_cls.return_value = mock_client
@@ -145,7 +143,7 @@ async def test_prefill_assistant_turn(
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key")
     mock_create = AsyncMock(return_value=_make_mock_response(_VALID_PAYLOAD))
 
-    with patch("src.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
+    with patch("coding_coach.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_cls.return_value = mock_client
@@ -169,7 +167,7 @@ async def test_valid_json_returns_complexity_result(
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key")
     mock_create = AsyncMock(return_value=_make_mock_response(_VALID_PAYLOAD))
 
-    with patch("src.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
+    with patch("coding_coach.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_cls.return_value = mock_client
@@ -201,7 +199,7 @@ async def test_fenced_json_still_parses(
 
     mock_create = AsyncMock(return_value=response)
 
-    with patch("src.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
+    with patch("coding_coach.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_cls.return_value = mock_client
@@ -221,7 +219,7 @@ async def test_optimal_fields_come_from_problem_not_llm(
     payload = {**_VALID_PAYLOAD, "optimal_time": "O(WRONG)", "optimal_space": "O(WRONG)"}
     mock_create = AsyncMock(return_value=_make_mock_response(payload))
 
-    with patch("src.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
+    with patch("coding_coach.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_cls.return_value = mock_client
@@ -248,7 +246,7 @@ async def test_suboptimal_result_has_improvement_hint(
     }
     mock_create = AsyncMock(return_value=_make_mock_response(payload))
 
-    with patch("src.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
+    with patch("coding_coach.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_cls.return_value = mock_client
@@ -276,7 +274,7 @@ async def test_invalid_json_returns_none(
     response.content = [block]
     mock_create = AsyncMock(return_value=response)
 
-    with patch("src.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
+    with patch("coding_coach.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_cls.return_value = mock_client
@@ -295,7 +293,7 @@ async def test_missing_required_field_returns_none(
     incomplete = {"time_complexity": "O(n)"}  # missing other required fields
     mock_create = AsyncMock(return_value=_make_mock_response(incomplete))
 
-    with patch("src.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
+    with patch("coding_coach.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_cls.return_value = mock_client
@@ -317,7 +315,7 @@ async def test_api_error_returns_none(
         side_effect=anthropic_lib.APIError(message="Server error", request=MagicMock(), body=None)
     )
 
-    with patch("src.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
+    with patch("coding_coach.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_cls.return_value = mock_client
@@ -345,7 +343,7 @@ async def test_authentication_error_returns_none(
         )
     )
 
-    with patch("src.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
+    with patch("coding_coach.complexity.analyzer.anthropic.AsyncAnthropic") as mock_cls:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_cls.return_value = mock_client

@@ -11,18 +11,18 @@ from rich.console import Console
 from rich.prompt import Prompt
 from rich.table import Table
 
-from src.analytics.reporter import generate_lifetime_report, generate_session_report
-from src.analytics.tracker import ProgressTracker
-from src.coach.editor import open_editor
-from src.coach.models import Session
-from src.coach.orchestrator import Orchestrator
-from src.coach.watcher import FileChangeEvent, SolutionWatcher
-from src.coach.workspace import create_workspace
-from src.problems.bank import ProblemBank
+from coding_coach.analytics.reporter import generate_lifetime_report, generate_session_report
+from coding_coach.analytics.tracker import ProgressTracker
+from coding_coach.coach.editor import open_editor
+from coding_coach.coach.models import Session
+from coding_coach.coach.orchestrator import Orchestrator
+from coding_coach.coach.watcher import FileChangeEvent, SolutionWatcher
+from coding_coach.coach.workspace import create_workspace
+from coding_coach.problems.bank import ProblemBank
 
 console = Console()
 
-VERSION: str = "0.1"
+VERSION: str = "1.0.0"
 
 
 @click.group()
@@ -154,9 +154,7 @@ def history() -> None:
     tracker = ProgressTracker()
     sessions = tracker.get_recent_sessions(limit=10)
     if not sessions:
-        console.print(
-            "[dim]No history yet. Run [bold]coding-coach start[/bold] to begin.[/dim]"
-        )
+        console.print("[dim]No history yet. Run [bold]coding-coach start[/bold] to begin.[/dim]")
         return
     table = Table(title="Recent Sessions", show_header=True, header_style="bold")
     table.add_column("ID", style="dim")

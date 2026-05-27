@@ -6,15 +6,23 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from src.analytics.tracker import ProgressTracker
-from src.coach.coach_writer import update_coach_md
-from src.coach.models import ComplexityResult, HintLevel, Problem, ProblemResult, Session, SessionState, TestResults
-from src.coach.watcher import FileChangeEvent, MagicCommand
-from src.coach.workspace import SOLUTION_FILENAME, build_solution_file
-from src.complexity.analyzer import ComplexityAnalyzer
-from src.hints.engine import HintEngine
-from src.problems.bank import ProblemBank
-from src.verifier.runner import _format_test_results, run_tests
+from coding_coach.analytics.tracker import ProgressTracker
+from coding_coach.coach.coach_writer import update_coach_md
+from coding_coach.coach.models import (
+    ComplexityResult,
+    HintLevel,
+    Problem,
+    ProblemResult,
+    Session,
+    SessionState,
+    TestResults,
+)
+from coding_coach.coach.watcher import FileChangeEvent, MagicCommand
+from coding_coach.coach.workspace import SOLUTION_FILENAME, build_solution_file
+from coding_coach.complexity.analyzer import ComplexityAnalyzer
+from coding_coach.hints.engine import HintEngine
+from coding_coach.problems.bank import ProblemBank
+from coding_coach.verifier.runner import _format_test_results, run_tests
 
 MAX_PREBAKED_HINTS: int = 3
 MAX_LLM_HINTS: int = 2
@@ -29,7 +37,9 @@ class _ProgressAnalysis:
     is_going_in_circles: bool
 
 
-def _analyze_progress(current_code: str, starter_code: str, recent_diffs: list[str]) -> _ProgressAnalysis:
+def _analyze_progress(
+    current_code: str, starter_code: str, recent_diffs: list[str]
+) -> _ProgressAnalysis:
     starter_lines = set(starter_code.splitlines())
     current_lines = set(current_code.splitlines())
     net_lines_added = len(current_lines - starter_lines)

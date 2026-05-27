@@ -17,9 +17,9 @@ An interactive CLI tool that guides users through coding problems with real-time
 pip install -e ".[dev]"   # install package + dev tools into the venv
 pytest                    # run the full test suite (asyncio_mode=auto)
 pytest tests/test_hint_engine.py -q   # run one module
-ruff check src tests      # lint
-ruff format src tests     # format
-coding-coach --help       # run the CLI (entry point: src.coach.cli:main)
+ruff check coding_coach tests      # lint
+ruff format coding_coach tests     # format
+coding-coach --help       # run the CLI (entry point: coding_coach.coach.cli:main)
 ```
 
 ## Python Best Practices (Mandatory)

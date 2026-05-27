@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from src.coach.watcher import (
+from coding_coach.coach.watcher import (
     FileChangeEvent,
     MagicCommand,
     SolutionWatcher,
@@ -17,6 +17,7 @@ from src.coach.watcher import (
 
 # ─── _extract_magic_command ───────────────────────────────────────────────────
 
+
 class TestExtractMagicCommand:
     def test_no_magic_comment_returns_none(self) -> None:
         content = "def foo():\n    pass\n"
@@ -24,13 +25,16 @@ class TestExtractMagicCommand:
         assert command is None
         assert cleaned == content
 
-    @pytest.mark.parametrize("command_str,expected", [
-        ("hint", MagicCommand.HINT),
-        ("submit", MagicCommand.SUBMIT),
-        ("next", MagicCommand.NEXT),
-        ("end", MagicCommand.END),
-        ("solution", MagicCommand.SOLUTION),
-    ])
+    @pytest.mark.parametrize(
+        "command_str,expected",
+        [
+            ("hint", MagicCommand.HINT),
+            ("submit", MagicCommand.SUBMIT),
+            ("next", MagicCommand.NEXT),
+            ("end", MagicCommand.END),
+            ("solution", MagicCommand.SOLUTION),
+        ],
+    )
     def test_detects_all_magic_commands(self, command_str: str, expected: MagicCommand) -> None:
         content = f"def foo():\n    pass\n# :{command_str}\n"
         command, _ = _extract_magic_command(content)
@@ -74,6 +78,7 @@ class TestExtractMagicCommand:
 
 # ─── _compute_diff ────────────────────────────────────────────────────────────
 
+
 class TestComputeDiff:
     def test_identical_content_returns_empty_string(self) -> None:
         content = "def foo():\n    pass\n"
@@ -95,6 +100,7 @@ class TestComputeDiff:
 
 # ─── _strip_magic_comment ─────────────────────────────────────────────────────
 
+
 class TestStripMagicComment:
     def test_writes_cleaned_content(self, tmp_path: Path) -> None:
         solution = tmp_path / "solution.py"
@@ -109,6 +115,7 @@ class TestStripMagicComment:
 
 
 # ─── SolutionWatcher (integration) ───────────────────────────────────────────
+
 
 @pytest.mark.anyio
 class TestSolutionWatcher:

@@ -41,7 +41,7 @@ def _extract_magic_command(content: str) -> tuple[MagicCommand | None, str]:
     for line in content.splitlines(keepends=True):
         stripped = line.strip()
         if found is None and stripped.startswith(MAGIC_COMMENT_PREFIX):
-            candidate = stripped[len(MAGIC_COMMENT_PREFIX):].split()
+            candidate = stripped[len(MAGIC_COMMENT_PREFIX) :].split()
             if candidate:
                 try:
                     found = MagicCommand(candidate[0].lower())

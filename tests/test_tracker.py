@@ -9,9 +9,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import anthropic
 import pytest
 
-from src.analytics.tracker import STUDY_PLAN_MODEL, ProgressTracker
-from src.coach.models import DIFFICULTY_ORDER, ProblemResult, Session
-from src.problems.bank import ProblemBank
+from coding_coach.analytics.tracker import STUDY_PLAN_MODEL, ProgressTracker
+from coding_coach.coach.models import DIFFICULTY_ORDER, ProblemResult, Session
+from coding_coach.problems.bank import ProblemBank
 
 
 @pytest.fixture()
@@ -90,9 +90,7 @@ class TestRecommend:
         recommended_ids = [p.id for p in tracker.recommend_problems(bank, n=3)]
         assert failed.id in recommended_ids
 
-    def test_solved_problem_not_retried(
-        self, tracker: ProgressTracker, bank: ProblemBank
-    ) -> None:
+    def test_solved_problem_not_retried(self, tracker: ProgressTracker, bank: ProblemBank) -> None:
         solved = bank._problems[0]
         _record(tracker, bank, solved.id, solved=True)
         recommended_ids = [p.id for p in tracker.recommend_problems(bank, n=3)]
@@ -177,7 +175,9 @@ class TestStudyPlan:
         mock_client = MagicMock()
         mock_client.messages = mock_messages
 
-        with patch("src.analytics.tracker.anthropic.AsyncAnthropic", return_value=mock_client):
+        with patch(
+            "coding_coach.analytics.tracker.anthropic.AsyncAnthropic", return_value=mock_client
+        ):
             report = tracker.get_patterns()
             result = asyncio.run(tracker.generate_study_plan(report))
 
@@ -191,15 +191,19 @@ class TestStudyPlan:
         self, tracker: ProgressTracker, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
-        mock_create = AsyncMock(side_effect=anthropic.APIError(  # type: ignore[call-arg]
-            message="server error", request=MagicMock(), body=None
-        ))
+        mock_create = AsyncMock(
+            side_effect=anthropic.APIError(  # type: ignore[call-arg]
+                message="server error", request=MagicMock(), body=None
+            )
+        )
         mock_messages = MagicMock()
         mock_messages.create = mock_create
         mock_client = MagicMock()
         mock_client.messages = mock_messages
 
-        with patch("src.analytics.tracker.anthropic.AsyncAnthropic", return_value=mock_client):
+        with patch(
+            "coding_coach.analytics.tracker.anthropic.AsyncAnthropic", return_value=mock_client
+        ):
             report = tracker.get_patterns()
             result = asyncio.run(tracker.generate_study_plan(report))
 
@@ -209,15 +213,19 @@ class TestStudyPlan:
         self, tracker: ProgressTracker, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setenv("ANTHROPIC_API_KEY", "bad-key")
-        mock_create = AsyncMock(side_effect=anthropic.AuthenticationError(
-            message="invalid key", response=MagicMock(), body=None
-        ))
+        mock_create = AsyncMock(
+            side_effect=anthropic.AuthenticationError(
+                message="invalid key", response=MagicMock(), body=None
+            )
+        )
         mock_messages = MagicMock()
         mock_messages.create = mock_create
         mock_client = MagicMock()
         mock_client.messages = mock_messages
 
-        with patch("src.analytics.tracker.anthropic.AsyncAnthropic", return_value=mock_client):
+        with patch(
+            "coding_coach.analytics.tracker.anthropic.AsyncAnthropic", return_value=mock_client
+        ):
             report = tracker.get_patterns()
             result = asyncio.run(tracker.generate_study_plan(report))
 

@@ -8,17 +8,15 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from src.coach.models import Session, SessionState, TestResults
-from src.coach.orchestrator import (
+from coding_coach.coach.models import Session, SessionState, TestResults
+from coding_coach.coach.orchestrator import (
     MAX_PREBAKED_HINTS,
-    MAX_TOTAL_HINTS,
     Orchestrator,
     _analyze_progress,
-    _ProgressAnalysis,
 )
-from src.coach.watcher import FileChangeEvent, MagicCommand
-from src.coach.workspace import create_workspace
-from src.problems.bank import ProblemBank
+from coding_coach.coach.watcher import FileChangeEvent, MagicCommand
+from coding_coach.coach.workspace import create_workspace
+from coding_coach.problems.bank import ProblemBank
 
 
 # ─── Fixtures ────────────────────────────────────────────────────────────────
@@ -26,7 +24,7 @@ from src.problems.bank import ProblemBank
 
 @pytest.fixture(autouse=True)
 def mock_hint_engine():
-    with patch("src.coach.orchestrator.HintEngine") as mock:
+    with patch("coding_coach.coach.orchestrator.HintEngine") as mock:
         instance = MagicMock()
         instance.generate_hint = AsyncMock(return_value="LLM hint text")
         mock.return_value = instance
@@ -35,25 +33,28 @@ def mock_hint_engine():
 
 @pytest.fixture(autouse=True)
 def mock_complexity_analyzer():
-    from src.coach.models import ComplexityResult
-    with patch("src.coach.orchestrator.ComplexityAnalyzer") as mock:
+    from coding_coach.coach.models import ComplexityResult
+
+    with patch("coding_coach.coach.orchestrator.ComplexityAnalyzer") as mock:
         instance = MagicMock()
-        instance.analyze = AsyncMock(return_value=ComplexityResult(
-            time_complexity="O(n)",
-            space_complexity="O(n)",
-            explanation="Single pass.",
-            is_optimal=True,
-            optimal_time="O(n)",
-            optimal_space="O(n)",
-            improvement_hint=None,
-        ))
+        instance.analyze = AsyncMock(
+            return_value=ComplexityResult(
+                time_complexity="O(n)",
+                space_complexity="O(n)",
+                explanation="Single pass.",
+                is_optimal=True,
+                optimal_time="O(n)",
+                optimal_space="O(n)",
+                improvement_hint=None,
+            )
+        )
         mock.return_value = instance
         yield mock
 
 
 @pytest.fixture(autouse=True)
 def mock_run_tests():
-    with patch("src.coach.orchestrator.run_tests") as mock:
+    with patch("coding_coach.coach.orchestrator.run_tests") as mock:
         mock.return_value = TestResults(passed=10, failed=0, tests=[])
         yield mock
 
@@ -65,7 +66,7 @@ def bank():
 
 @pytest.fixture()
 def tracker():
-    from src.analytics.tracker import ProgressTracker
+    from coding_coach.analytics.tracker import ProgressTracker
 
     return ProgressTracker(Path(":memory:"))
 
@@ -147,7 +148,7 @@ class TestOrchestratorInit:
 
     def test_coach_md_created(self, problem, session, bank, tracker) -> None:
         workspace_path = create_workspace(problem)
-        orch = Orchestrator(problem, workspace_path, session, bank, tracker)
+        Orchestrator(problem, workspace_path, session, bank, tracker)
         assert (workspace_path / "COACH.md").exists()
 
     def test_no_hints_on_start(self, orchestrator: Orchestrator) -> None:
@@ -302,11 +303,15 @@ class TestEndAndNext:
         assert orchestrator._state == SessionState.PRESENTING
         assert orchestrator._problem.id != problem.id
 
-    def test_next_records_problem_result(self, orchestrator: Orchestrator, session: Session) -> None:
+    def test_next_records_problem_result(
+        self, orchestrator: Orchestrator, session: Session
+    ) -> None:
         asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.NEXT)))
         assert len(session.problems_attempted) == 1
 
-    def test_problem_result_has_correct_problem_id(self, orchestrator: Orchestrator, session: Session, problem) -> None:
+    def test_problem_result_has_correct_problem_id(
+        self, orchestrator: Orchestrator, session: Session, problem
+    ) -> None:
         asyncio.run(orchestrator.on_file_change(_change_event(command=MagicCommand.END)))
         assert session.problems_attempted[0].problem_id == problem.id
 

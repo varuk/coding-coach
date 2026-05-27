@@ -7,7 +7,7 @@ from pathlib import Path
 
 import anthropic
 
-from src.coach.models import (
+from coding_coach.coach.models import (
     DIFFICULTY_ORDER,
     PatternReport,
     Problem,
@@ -16,7 +16,7 @@ from src.coach.models import (
     SessionSummary,
     TopicStats,
 )
-from src.problems.bank import ProblemBank
+from coding_coach.problems.bank import ProblemBank
 
 DEFAULT_DB_PATH: Path = Path.home() / ".coding-coach" / "history.db"
 IN_MEMORY: str = ":memory:"

@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-import asyncio
-import datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from src.coach.models import Hint, HintLevel, Problem, TestCase
-from src.hints.engine import FALLBACK_MESSAGE, HINT_MODEL, HintEngine
+from coding_coach.coach.models import Hint, HintLevel, Problem, TestCase
+from coding_coach.hints.engine import FALLBACK_MESSAGE, HINT_MODEL, HintEngine
 
 
 # ─── Fixtures ────────────────────────────────────────────────────────────────
@@ -34,7 +32,10 @@ def sample_problem() -> Problem:
         hints=[
             Hint(level="NUDGE", text="Think about what data structure allows O(1) lookups."),
             Hint(level="TECHNIQUE", text="A hash map lets you trade space for time."),
-            Hint(level="PSEUDOCODE", text="1. Create a hash map\n2. For each number, check if target - num is in the map."),
+            Hint(
+                level="PSEUDOCODE",
+                text="1. Create a hash map\n2. For each number, check if target - num is in the map.",
+            ),
         ],
     )
 
@@ -73,7 +74,7 @@ async def test_generate_hint_uses_correct_model(
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key")
     mock_create = AsyncMock(return_value=_make_mock_response("Consider the edge cases."))
 
-    with patch("src.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
+    with patch("coding_coach.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_client_class.return_value = mock_client
@@ -97,7 +98,7 @@ async def test_block1_has_cache_control_block2_does_not(
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key")
     mock_create = AsyncMock(return_value=_make_mock_response("Great start!"))
 
-    with patch("src.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
+    with patch("coding_coach.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_client_class.return_value = mock_client
@@ -131,7 +132,7 @@ async def test_no_previous_hints_param_sent(
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key")
     mock_create = AsyncMock(return_value=_make_mock_response("Think about it."))
 
-    with patch("src.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
+    with patch("coding_coach.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_client_class.return_value = mock_client
@@ -145,9 +146,7 @@ async def test_no_previous_hints_param_sent(
         )
 
     call_kwargs = mock_create.call_args.kwargs
-    all_text = " ".join(
-        b.get("text", "") for b in call_kwargs["messages"][0]["content"]
-    )
+    all_text = " ".join(b.get("text", "") for b in call_kwargs["messages"][0]["content"])
     assert "previous_hints" not in all_text
 
 
@@ -161,7 +160,7 @@ async def test_llm_hint_number_1_uses_discovery_language(
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key")
     mock_create = AsyncMock(return_value=_make_mock_response("Think harder."))
 
-    with patch("src.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
+    with patch("coding_coach.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_client_class.return_value = mock_client
@@ -186,7 +185,7 @@ async def test_llm_hint_number_2_uses_maximum_detail_language(
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key")
     mock_create = AsyncMock(return_value=_make_mock_response("Very specific hint."))
 
-    with patch("src.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
+    with patch("coding_coach.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_client_class.return_value = mock_client
@@ -214,13 +213,15 @@ async def test_api_error_returns_fallback(
     import anthropic as anthropic_lib
 
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key")
-    mock_create = AsyncMock(side_effect=anthropic_lib.APIError(
-        message="Server error",
-        request=MagicMock(),
-        body=None,
-    ))
+    mock_create = AsyncMock(
+        side_effect=anthropic_lib.APIError(
+            message="Server error",
+            request=MagicMock(),
+            body=None,
+        )
+    )
 
-    with patch("src.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
+    with patch("coding_coach.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_client_class.return_value = mock_client
@@ -249,13 +250,15 @@ async def test_authentication_error_returns_fallback(
     mock_response.headers = {}
     mock_response.text = "Unauthorized"
 
-    mock_create = AsyncMock(side_effect=anthropic_lib.AuthenticationError(
-        message="Invalid API key",
-        response=mock_response,
-        body=None,
-    ))
+    mock_create = AsyncMock(
+        side_effect=anthropic_lib.AuthenticationError(
+            message="Invalid API key",
+            response=mock_response,
+            body=None,
+        )
+    )
 
-    with patch("src.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
+    with patch("coding_coach.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_client_class.return_value = mock_client
@@ -283,7 +286,7 @@ async def test_hint_does_not_contain_starter_code_body(
     hint_text = "Consider what data structure helps you find complements efficiently."
     mock_create = AsyncMock(return_value=_make_mock_response(hint_text))
 
-    with patch("src.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
+    with patch("coding_coach.hints.engine.anthropic.AsyncAnthropic") as mock_client_class:
         mock_client = MagicMock()
         mock_client.messages.create = mock_create
         mock_client_class.return_value = mock_client

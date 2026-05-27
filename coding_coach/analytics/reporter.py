@@ -4,8 +4,8 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from src.analytics.tracker import ProgressTracker
-from src.coach.models import Session
+from coding_coach.analytics.tracker import ProgressTracker
+from coding_coach.coach.models import Session
 
 console = Console()
 

@@ -5,8 +5,8 @@ from unittest.mock import patch
 
 import pytest
 
-from src.coach.models import Hint, Problem, TestCase
-from src.coach.workspace import (
+from coding_coach.coach.models import Hint, Problem, TestCase
+from coding_coach.coach.workspace import (
     COACH_MD_FILENAME,
     MAGIC_COMMANDS_HEADER,
     SOLUTION_FILENAME,
@@ -89,39 +89,41 @@ class TestBuildInitialCoachMd:
 
 class TestCreateWorkspace:
     def test_returns_path(self, sample_problem: Problem, tmp_path: Path) -> None:
-        with patch("src.coach.workspace.SESSIONS_BASE_DIR", tmp_path):
+        with patch("coding_coach.coach.workspace.SESSIONS_BASE_DIR", tmp_path):
             workspace = create_workspace(sample_problem)
         assert isinstance(workspace, Path)
 
     def test_workspace_directory_exists(self, sample_problem: Problem, tmp_path: Path) -> None:
-        with patch("src.coach.workspace.SESSIONS_BASE_DIR", tmp_path):
+        with patch("coding_coach.coach.workspace.SESSIONS_BASE_DIR", tmp_path):
             workspace = create_workspace(sample_problem)
         assert workspace.is_dir()
 
     def test_solution_py_created(self, sample_problem: Problem, tmp_path: Path) -> None:
-        with patch("src.coach.workspace.SESSIONS_BASE_DIR", tmp_path):
+        with patch("coding_coach.coach.workspace.SESSIONS_BASE_DIR", tmp_path):
             workspace = create_workspace(sample_problem)
         assert (workspace / SOLUTION_FILENAME).is_file()
 
     def test_coach_md_created(self, sample_problem: Problem, tmp_path: Path) -> None:
-        with patch("src.coach.workspace.SESSIONS_BASE_DIR", tmp_path):
+        with patch("coding_coach.coach.workspace.SESSIONS_BASE_DIR", tmp_path):
             workspace = create_workspace(sample_problem)
         assert (workspace / COACH_MD_FILENAME).is_file()
 
-    def test_solution_py_contains_starter_code(self, sample_problem: Problem, tmp_path: Path) -> None:
-        with patch("src.coach.workspace.SESSIONS_BASE_DIR", tmp_path):
+    def test_solution_py_contains_starter_code(
+        self, sample_problem: Problem, tmp_path: Path
+    ) -> None:
+        with patch("coding_coach.coach.workspace.SESSIONS_BASE_DIR", tmp_path):
             workspace = create_workspace(sample_problem)
         content = (workspace / SOLUTION_FILENAME).read_text(encoding="utf-8")
         assert sample_problem.starter_code in content
 
     def test_coach_md_contains_problem_title(self, sample_problem: Problem, tmp_path: Path) -> None:
-        with patch("src.coach.workspace.SESSIONS_BASE_DIR", tmp_path):
+        with patch("coding_coach.coach.workspace.SESSIONS_BASE_DIR", tmp_path):
             workspace = create_workspace(sample_problem)
         content = (workspace / COACH_MD_FILENAME).read_text(encoding="utf-8")
         assert sample_problem.title in content
 
     def test_each_workspace_has_unique_path(self, sample_problem: Problem, tmp_path: Path) -> None:
-        with patch("src.coach.workspace.SESSIONS_BASE_DIR", tmp_path):
+        with patch("coding_coach.coach.workspace.SESSIONS_BASE_DIR", tmp_path):
             path1 = create_workspace(sample_problem)
             path2 = create_workspace(sample_problem)
         assert path1 != path2

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from src.problems.bank import ProblemBank
-from src.verifier.runner import run_tests
+from coding_coach.problems.bank import ProblemBank
+from coding_coach.verifier.runner import run_tests
 from tests.reference_solutions import REFERENCE_SOLUTIONS
 
 

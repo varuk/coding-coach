@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from pathlib import Path
 
-from src.coach.models import Problem
+from coding_coach.coach.models import Problem
 
 SESSIONS_BASE_DIR: Path = Path.home() / ".coding-coach" / "sessions"
 SOLUTION_FILENAME: str = "solution.py"

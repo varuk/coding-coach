@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.coach.models import ComplexityResult, Problem
-from src.coach.workspace import COACH_MD_FILENAME
+from coding_coach.coach.models import ComplexityResult, Problem
+from coding_coach.coach.workspace import COACH_MD_FILENAME
 
 STATUS_ICONS: dict[str, str] = {
     "PRESENTING": "📋",

@@ -4,9 +4,9 @@ import ast
 import json
 from typing import Any
 
-from src.coach.models import Problem, TestCase, TestResult, TestResults
-from src.verifier.sandbox import execute_code
-from src.verifier.type_registry import TYPE_REGISTRY
+from coding_coach.coach.models import Problem, TestCase, TestResult, TestResults
+from coding_coach.verifier.sandbox import execute_code
+from coding_coach.verifier.type_registry import TYPE_REGISTRY
 
 TIMEOUT_MESSAGE: str = "Your solution timed out (>5s). Consider a more efficient approach."
 
@@ -59,9 +59,7 @@ def _build_harness(
         for param_name in test_case.input:
             if param_name in problem.param_types:
                 type_name = problem.param_types[param_name]
-                call_parts.append(
-                    f"{param_name}=_build_{type_name}(_raw_inputs[{param_name!r}])"
-                )
+                call_parts.append(f"{param_name}=_build_{type_name}(_raw_inputs[{param_name!r}])")
             else:
                 call_parts.append(f"{param_name}=_raw_inputs[{param_name!r}]")
         call_str = f"{fn_name}({', '.join(call_parts)})"
@@ -74,24 +72,26 @@ def _build_harness(
         output_expr = "_result"
 
     # Redirect user print() to stderr during execution so it doesn't corrupt JSON output
-    lines.extend([
-        "try:",
-        "    _original_stdout = _sys.stdout",
-        "    _sys.stdout = _sys.stderr",
-        f"    _result = {call_str}",
-        "    _sys.stdout = _original_stdout",
-        f"    print(_json.dumps({output_expr}))",
-        "except Exception as _e:",
-        "    try:",
-        "        _sys.stdout = _original_stdout",
-        "    except NameError:",
-        "        pass",
-        "    print(",
-        '        _json.dumps({"__error__": str(_e), "__type__": type(_e).__name__}),',
-        "        file=_sys.stderr,",
-        "    )",
-        "    _sys.exit(1)",
-    ])
+    lines.extend(
+        [
+            "try:",
+            "    _original_stdout = _sys.stdout",
+            "    _sys.stdout = _sys.stderr",
+            f"    _result = {call_str}",
+            "    _sys.stdout = _original_stdout",
+            f"    print(_json.dumps({output_expr}))",
+            "except Exception as _e:",
+            "    try:",
+            "        _sys.stdout = _original_stdout",
+            "    except NameError:",
+            "        pass",
+            "    print(",
+            '        _json.dumps({"__error__": str(_e), "__type__": type(_e).__name__}),',
+            "        file=_sys.stderr,",
+            "    )",
+            "    _sys.exit(1)",
+        ]
+    )
 
     return "\n".join(lines)
 
@@ -109,7 +109,7 @@ def _format_test_results(results: TestResults) -> str:
         if result.passed:
             lines.append(f"- ✓ {label}")
         elif result.test_case.is_hidden:
-            lines.append(f"- ✗ Hidden test failed")
+            lines.append("- ✗ Hidden test failed")
         elif result.error:
             lines.append(f"- ✗ {label}: {result.error}")
         else:

@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import pytest
 
-from src.coach.models import Hint, Problem, TestCase
-from src.problems.bank import ProblemBank
-from src.verifier.runner import _build_harness, _extract_function_name, run_tests
-from src.verifier.sandbox import execute_code
+from coding_coach.coach.models import Hint, Problem, TestCase
+from coding_coach.problems.bank import ProblemBank
+from coding_coach.verifier.runner import _build_harness, _extract_function_name, run_tests
+from coding_coach.verifier.sandbox import execute_code
 
 
 def _make_graph_problem() -> Problem:
@@ -134,6 +134,7 @@ class TestExecuteCode:
 
     def test_temp_file_removed_after_execution(self, tmp_path, monkeypatch) -> None:
         import tempfile
+
         created: list[str] = []
         original_ntf = tempfile.NamedTemporaryFile
 
@@ -157,12 +158,7 @@ class TestExtractFunctionName:
         assert _extract_function_name("def two_sum(nums, target): pass") == "two_sum"
 
     def test_ignores_class_methods_returns_top_level(self) -> None:
-        code = (
-            "class ListNode:\n"
-            "    def __init__(self): pass\n"
-            "\n"
-            "def reverse_list(head): pass\n"
-        )
+        code = "class ListNode:\n    def __init__(self): pass\n\ndef reverse_list(head): pass\n"
         assert _extract_function_name(code) == "reverse_list"
 
     def test_raises_when_no_function(self) -> None:
@@ -306,8 +302,10 @@ class TestRunTestsComplexTypes:
         assert results.error is None
         # Most test cases should fail (only single-node and empty pass)
         multi_node_failures = [
-            r for r in results.tests
-            if not r.passed and isinstance(r.test_case.input.get("head"), list)
+            r
+            for r in results.tests
+            if not r.passed
+            and isinstance(r.test_case.input.get("head"), list)
             and len(r.test_case.input["head"]) > 1
         ]
         assert len(multi_node_failures) > 0
@@ -348,9 +346,7 @@ class TestRunTestsComplexTypes:
             "    return 1 + max(max_depth(root.left), max_depth(root.right))\n"
         )
         results = run_tests(solution, tree_problem)
-        empty_case = next(
-            r for r in results.tests if r.test_case.input.get("root") == []
-        )
+        empty_case = next(r for r in results.tests if r.test_case.input.get("root") == [])
         assert empty_case.passed
 
     def test_graphnode_correct_solution_all_pass(self) -> None:
@@ -404,7 +400,9 @@ class TestRunTestsComplexTypes:
 class TestBuildHarness:
     def test_harness_includes_type_preamble_for_listnode(self, linked_list_problem) -> None:
         test_case = linked_list_problem.test_cases[0]
-        harness = _build_harness("def reverse_list(head): pass", test_case, linked_list_problem, "reverse_list")
+        harness = _build_harness(
+            "def reverse_list(head): pass", test_case, linked_list_problem, "reverse_list"
+        )
         assert "_build_ListNode" in harness
         assert "_serialize_ListNode" in harness
 

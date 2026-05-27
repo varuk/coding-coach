@@ -4,7 +4,7 @@ import os
 
 import anthropic
 
-from src.coach.models import HintLevel, Problem
+from coding_coach.coach.models import HintLevel, Problem
 
 HINT_MODEL: str = "claude-haiku-4-5-20251001"
 MAX_HINT_TOKENS: int = 512

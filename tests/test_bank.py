@@ -5,28 +5,32 @@ import re
 
 import pytest
 
-from src.coach.models import Hint, HintLevel, Problem, TestCase
-from src.problems.bank import PROBLEMS_FILE, ProblemBank
-from src.verifier.type_registry import TYPE_REGISTRY
+from coding_coach.coach.models import Hint, HintLevel, Problem, TestCase
+from coding_coach.problems.bank import PROBLEMS_FILE, ProblemBank
+from coding_coach.verifier.type_registry import TYPE_REGISTRY
 
-CANONICAL_TOPICS: frozenset[str] = frozenset({
-    "arrays",
-    "dynamic-programming",
-    "graphs",
-    "linked-lists",
-    "sorting-searching",
-    "stacks-queues",
-    "trees",
-})
+CANONICAL_TOPICS: frozenset[str] = frozenset(
+    {
+        "arrays",
+        "dynamic-programming",
+        "graphs",
+        "linked-lists",
+        "sorting-searching",
+        "stacks-queues",
+        "trees",
+    }
+)
 CANONICAL_DIFFICULTIES: frozenset[str] = frozenset({"easy", "medium", "hard"})
 HINT_LEVELS_IN_ORDER: list[str] = ["NUDGE", "TECHNIQUE", "PSEUDOCODE"]
-REQUIRED_PROBLEM_IDS: frozenset[str] = frozenset({
-    "two-sum",
-    "reverse-linked-list",
-    "valid-parentheses",
-    "max-depth-binary-tree",
-    "climbing-stairs",
-})
+REQUIRED_PROBLEM_IDS: frozenset[str] = frozenset(
+    {
+        "two-sum",
+        "reverse-linked-list",
+        "valid-parentheses",
+        "max-depth-binary-tree",
+        "climbing-stairs",
+    }
+)
 
 
 @pytest.fixture(scope="module")
@@ -40,6 +44,7 @@ def problems(bank: ProblemBank) -> list[Problem]:
 
 
 # --- Loading ---
+
 
 def test_load_returns_problems(problems: list[Problem]) -> None:
     assert len(problems) >= 5
@@ -65,9 +70,7 @@ def test_all_problems_have_minimum_test_cases(problems: list[Problem]) -> None:
 
 def test_all_problems_have_exactly_three_hints(problems: list[Problem]) -> None:
     for problem in problems:
-        assert len(problem.hints) == 3, (
-            f"Problem {problem.id!r} has {len(problem.hints)} hints"
-        )
+        assert len(problem.hints) == 3, f"Problem {problem.id!r} has {len(problem.hints)} hints"
 
 
 def test_hint_levels_are_valid(problems: list[Problem]) -> None:
@@ -90,6 +93,7 @@ def test_problems_deserialize_to_dataclasses(problems: list[Problem]) -> None:
 
 # --- Topics ---
 
+
 def test_get_topics_returns_list(bank: ProblemBank) -> None:
     assert isinstance(bank.get_topics(), list)
 
@@ -109,6 +113,7 @@ def test_get_topics_no_duplicates(bank: ProblemBank) -> None:
 
 
 # --- select_problem ---
+
 
 def test_select_problem_by_topic(bank: ProblemBank) -> None:
     problem = bank.select_problem(topic="arrays")
@@ -150,6 +155,7 @@ def test_select_problem_all_excluded_raises(bank: ProblemBank) -> None:
 
 # --- Problem content spot-checks ---
 
+
 def test_required_problem_ids_present(problems: list[Problem]) -> None:
     ids = {p.id for p in problems}
     missing = REQUIRED_PROBLEM_IDS - ids
@@ -175,6 +181,7 @@ def test_all_problems_have_hidden_and_visible_cases(problems: list[Problem]) -> 
 
 # --- get_topic_counts ---
 
+
 def test_get_topic_counts_returns_dict(bank: ProblemBank) -> None:
     counts = bank.get_topic_counts()
     assert isinstance(counts, dict)
@@ -194,12 +201,14 @@ def test_get_topic_counts_keys_match_get_topics(bank: ProblemBank) -> None:
 
 # --- File path ---
 
+
 def test_problems_file_exists() -> None:
     assert PROBLEMS_FILE.exists()
     assert PROBLEMS_FILE.suffix == ".json"
 
 
 # --- Per-problem invariants ---
+
 
 def test_all_problem_ids_are_unique(problems: list[Problem]) -> None:
     ids = [p.id for p in problems]
@@ -209,9 +218,7 @@ def test_all_problem_ids_are_unique(problems: list[Problem]) -> None:
 def test_all_problem_ids_are_kebab_case(problems: list[Problem]) -> None:
     pattern = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
     for problem in problems:
-        assert pattern.match(problem.id), (
-            f"Problem id {problem.id!r} is not kebab-case"
-        )
+        assert pattern.match(problem.id), f"Problem id {problem.id!r} is not kebab-case"
 
 
 def test_all_problem_topics_are_canonical(problems: list[Problem]) -> None:
@@ -252,9 +259,7 @@ def test_all_starter_codes_parse_with_one_top_level_function(problems: list[Prob
             tree = ast.parse(problem.starter_code)
         except SyntaxError as e:
             pytest.fail(f"Problem {problem.id!r} starter_code has SyntaxError: {e}")
-        top_level_fns = [
-            node for node in tree.body if isinstance(node, ast.FunctionDef)
-        ]
+        top_level_fns = [node for node in tree.body if isinstance(node, ast.FunctionDef)]
         assert len(top_level_fns) >= 1, (
             f"Problem {problem.id!r} starter_code has no top-level function"
         )
@@ -264,8 +269,7 @@ def test_all_param_types_are_registered(problems: list[Problem]) -> None:
     for problem in problems:
         for param, type_name in problem.param_types.items():
             assert type_name in TYPE_REGISTRY, (
-                f"Problem {problem.id!r} param {param!r} references "
-                f"unregistered type {type_name!r}"
+                f"Problem {problem.id!r} param {param!r} references unregistered type {type_name!r}"
             )
         if problem.return_type is not None:
             assert problem.return_type in TYPE_REGISTRY, (
@@ -275,8 +279,10 @@ def test_all_param_types_are_registered(problems: list[Problem]) -> None:
 
 # --- Per-topic tier coverage (Phase 9 completion gate) ---
 
+
 def test_each_topic_has_easy_medium_and_hard(problems: list[Problem]) -> None:
     from collections import defaultdict
+
     topic_difficulties: dict[str, set[str]] = defaultdict(set)
     for problem in problems:
         topic_difficulties[problem.topic].add(problem.difficulty)
@@ -284,6 +290,4 @@ def test_each_topic_has_easy_medium_and_hard(problems: list[Problem]) -> None:
         if topic not in topic_difficulties:
             pytest.fail(f"Topic {topic!r} has no problems at all")
         missing = {"easy", "medium", "hard"} - topic_difficulties[topic]
-        assert not missing, (
-            f"Topic {topic!r} is missing difficulty tiers: {missing}"
-        )
+        assert not missing, f"Topic {topic!r} is missing difficulty tiers: {missing}"
