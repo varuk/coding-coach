@@ -784,27 +784,114 @@ recommended problem instead of exiting) and adaptive difficulty bumps.
 **Time:** ~2 hours
 **Concepts learned:** Rich library, CLI design, user experience
 
+### Tooling assessment (resolved in design review)
+
+**No new external tools/dependencies are needed.** `rich` (already a dep) covers every UX
+item: `console.status(...)` for spinners, `rich.progress` for progress bars, `Table`/`Panel`
+for layout. `click` already handles flags.
+
+**No marketplace skills are needed.** Existing project skills cover the workflow —
+`code-review`, `verify`, `add-problem`, `run`. Phase 8 introduces **no new Anthropic SDK
+work**, so `claude-api` is not triggered. `security-review` is optional here: Phase 8 touches
+no sandbox/file-I/O code, and the new `history`/`topics` reads take no untrusted input.
+
+The real risks in Phase 8 are **scope** (`--language`) and a **hidden API-key crash** — not
+tooling.
+
+### Pre-implementation decisions (resolved in design review)
+
+These resolve gaps found auditing the original Phase 8 tasks against the actual code. Two
+listed commands have no data layer, three flags were underspecified (one is scope creep), and
+`start` has a hidden crash.
+
+1. **`start` crashes today without `ANTHROPIC_API_KEY` → add a friendly upfront guard.**
+   `Orchestrator.__init__` (orchestrator.py:63-64) eagerly constructs `HintEngine()` and
+   `ComplexityAnalyzer()`, both of which `raise RuntimeError` when the key is missing.
+   `cli.py` never catches it → raw traceback. Fix in `start`: check
+   `os.environ.get("ANTHROPIC_API_KEY")` *before* building the orchestrator; if absent, print
+   Rich setup instructions (`export ANTHROPIC_API_KEY=...` / `.env`) and `raise SystemExit(1)`.
+   **Accepted tradeoff:** this blocks keyless students entirely, even from pre-baked hints 1–3
+   and the verifier that need no API. (Lazy-init of the engines was the alternative; deferred
+   to keep this change small — revisit if keyless practice becomes a goal.)
+
+2. **`--language` = validated stub only — NOT real multi-language.** The verifier, harness,
+   `type_registry`, function extraction, and complexity prompts are all Python-only; real JS
+   support is a multi-phase effort, not CLI polish. Add the flag with
+   `type=click.Choice(["python"])` (default `python`); any other value is rejected by click
+   with a clear message. **Keep it purely CLI-level** — do NOT thread a `language` field onto
+   `Problem`/workspace yet (no premature schema change). The flag documents intent without
+   faking capability.
+
+3. **`--timer` = display only.** Add an int `--timer` option that overrides
+   `problem.time_limit_minutes`. Surface it in COACH.md: show the limit in the header and, on
+   each save, an "elapsed Xm / remaining Ym" line computed from
+   `Orchestrator._problem_start_time`. **No enforcement/cutoff.** Requires passing the limit +
+   elapsed into `coach_writer.update_coach_md`. **Documented caveat:** COACH.md only re-renders
+   on save, so "remaining" is stale between saves — this is a soft guide, not a live clock.
+   (A live clock / auto-end is the enforcement path, deferred to its own phase.)
+
+4. **`history` command has no data layer — build it first.** `ProgressTracker` has no query
+   for past sessions. Add a `SessionSummary` dataclass to `coach/models.py`
+   (`id, timestamp, duration_seconds, problems_attempted, problems_solved`) — dataclass, not
+   raw dict, per the root mandate. Add
+   `ProgressTracker.get_recent_sessions(limit: int = 10) -> list[SessionSummary]`
+   (`SELECT ... FROM sessions ORDER BY timestamp DESC LIMIT ?`). The `sessions` table already
+   exists; only the read is missing.
+
+5. **`topics` command needs per-topic counts.** `ProblemBank.get_topics()` returns names only.
+   Add `ProblemBank.get_topic_counts() -> dict[str, int]` (derive from `self._problems`).
+
+6. **Guard the end-of-session study-plan call (token efficiency).** `cli.py:94` calls
+   `generate_study_plan(...)` unconditionally after *every* session — including ones with zero
+   attempts → a wasted Sonnet call. Only call it when `report.per_topic` is non-empty. Aligns
+   with the budget-student mandate in `TOKEN_EFFICIENCY.md`.
+
+7. **Watcher graceful recovery.** `_watch_session` (cli.py:106) only catches `KeyboardInterrupt`.
+   Wrap per-event handling so one bad save logs and continues instead of killing the session.
+
 ### Tasks
 
-- [ ] Polish CLI commands with Rich:
-  - `coding-coach start` — animated spinner while selecting problem, colored output
-  - `coding-coach report` — Rich table showing topic stats with progress bars
-  - `coding-coach topics` — list available topics with problem counts
-  - `coding-coach history` — last 10 sessions in a table
-- [ ] Add Rich formatting to session report:
-  - Color-coded pass/fail
-  - Progress bars for topic mastery
-  - Highlighted patterns and recommendations
-- [ ] Add proper error handling:
-  - Missing API key → helpful error message with setup instructions
-  - No problems for selected topic → suggest another topic
-  - File watcher crashes → graceful recovery
-- [ ] Add `--language` flag to CLI for multi-language support (Python first, JS later)
-- [ ] Add `--timer` flag to customize time limit
+- [ ] **Data layer first** (decisions #4, #5):
+  - Add `SessionSummary` dataclass to `coach/models.py`
+  - Add `ProgressTracker.get_recent_sessions(limit: int = 10) -> list[SessionSummary]`
+  - Add `ProblemBank.get_topic_counts() -> dict[str, int]`
+- [ ] New CLI commands with Rich:
+  - `coding-coach topics` — Rich table: topic + problem count (uses `get_topic_counts`)
+  - `coding-coach history` — Rich table: last 10 sessions (uses `get_recent_sessions`)
+- [ ] Rich polish on existing commands:
+  - `coding-coach start` — `console.status(...)` spinner during problem selection, colored output
+  - `coding-coach report` — progress bars for topic mastery (solve_rate) in
+    `reporter.generate_lifetime_report`
+  - Session report (`reporter.generate_session_report`) — color-coded pass/fail, progress bars
+    for topic mastery, highlighted recommendations
+- [ ] Flags on `start` (decisions #2, #3):
+  - `--language` — `type=click.Choice(["python"])`, default `python`; CLI-level stub only
+  - `--timer` — int override of `time_limit_minutes`, threaded into COACH.md via
+    `coach_writer.update_coach_md` (display only, no enforcement)
+- [ ] Error handling:
+  - Missing API key → upfront guard in `start` with setup instructions (decision #1)
+  - No problems for selected topic → suggest available topics (reuse the `available_topics`
+    list already in `start`)
+  - File watcher crashes → graceful recovery in `_watch_session` (decision #7)
+- [ ] Token efficiency: guard `generate_study_plan` on non-empty `report.per_topic` (decision #6)
 - [ ] Commit: "feat: polished CLI with Rich formatting"
 
+### Claude Code prompt
+```
+Polish the coding-coach CLI with Rich. No new dependencies — Rich + click cover everything.
+First build the data layer the new commands need: a SessionSummary dataclass +
+ProgressTracker.get_recent_sessions, and ProblemBank.get_topic_counts. Then add `topics`
+and `history` commands (Rich tables), progress bars for topic mastery in the reports, a
+spinner during problem selection, and a `--timer` flag that displays the limit + elapsed in
+COACH.md (no enforcement). Add a `--language` flag that only accepts "python" (stub for a
+future JS phase — do not change the Problem schema). Finally, add an upfront ANTHROPIC_API_KEY
+guard in `start` so a missing key prints setup instructions instead of a traceback, and only
+call generate_study_plan when there's at least one recorded attempt.
+```
+
 ### Milestone
-✅ The terminal output looks professional — colored, formatted, with progress bars.
+✅ The terminal output looks professional — colored, formatted, with progress bars — and
+`start` fails gracefully with setup instructions when the API key is missing.
 
 ---
 
