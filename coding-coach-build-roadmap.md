@@ -1057,37 +1057,108 @@ crashes on a missing tier.
 ---
 
 ## Phase 10: Testing + documentation + ship
-**Goal:** Production-quality tests, README, and publish to GitHub.
+**Goal:** A clean, installable, CI-backed v1.0 — close the real test gaps, make the
+package PyPI-ready, and document it.
 **Time:** ~4 hours
+**Status:** ✅ COMPLETED — 297 tests green at 91% coverage; package builds and installs.
+
+### Pre-implementation decisions (resolved in design review)
+
+The original Phase 10 was **stale** — written before Phases 1–9 existed. Auditing it
+against the real codebase showed most of its "write tests" list was already done and the
+shipping half was under-specified. Resolutions:
+
+1. **Most of the test work is ALREADY DONE (Phases 1–9).** The repo had **277 passing
+   tests** before this phase, including: unit tests for models/bank/sandbox/hint
+   engine/complexity; the full-session-flow integration coverage in
+   `tests/test_orchestrator.py`; the **hint solution-leak check**
+   (`tests/test_hint_engine.py`); **sandbox safety** (timeout, no `shell=True`, temp
+   cleanup in `tests/test_verifier.py`); and the **reference-solution correctness
+   harness** (`tests/test_problem_correctness.py`). Do NOT re-author these. The only
+   real test gaps were `coach/cli.py` and `analytics/reporter.py` (both 0% coverage).
+
+2. **PyPI-ready: rename the install namespace `src.*` → `coding_coach`.** The package
+   installed as `import src.coach` with entry point `src.coach.cli:main` — fine for a
+   GitHub checkout, wrong for PyPI (`src` is generic and collides). The rename is
+   mechanical; steps are embedded verbatim below so a cheaper model can run it.
+
+3. **Skip mypy.** Lint with `ruff` only. (Type hints are mandated and present; a strict
+   mypy pass over ~2,100 LOC is its own project — revisit later as advisory.)
+
+4. **Python 3.11–3.12.** Bump `requires-python` to `>=3.11` and CI-matrix only versions
+   we actually test. The old `>=3.9` claim was never verified (dev runs 3.12). The
+   harmless `from __future__ import annotations` stays.
+
+5. **Skip the demo GIF.** The tool needs VS Code + a live API key, so it can't be
+   captured headlessly. README ships with text + code-block examples; add a GIF later
+   without blocking the release.
+
+6. **Make the package ready, don't auto-publish.** `python -m build` + `twine check` +
+   a clean-venv install prove the package works. The actual `twine upload` to PyPI is a
+   manual, tokened step left to the maintainer.
 
 ### Tasks
 
-- [ ] Write tests:
-  - Unit tests: models, problem bank, sandbox, hint engine, complexity analyzer
-  - Integration tests: full session flow (start → code → hint → submit → report)
-  - Test hint quality: verify hints don't contain the solution (automated check)
-  - Test sandbox safety: verify timeouts work, memory limits enforced
-- [ ] Write README.md:
-  - Eye-catching header with demo GIF
-  - Quick install instructions
-  - Usage walkthrough with screenshots
-  - Architecture section explaining agents and how they interact
-  - "How it works" section (file watcher + magic comments + COACH.md)
-  - Contributing guide
-- [ ] Record a demo GIF/video:
-  - Show a full session: start → code → get hint → solve → see report
-  - Use `asciinema` or screen recording
-- [ ] Set up GitHub Actions CI:
-  - Run tests on push
-  - Lint with ruff
-  - Type check with mypy (optional)
-- [ ] Add LICENSE (MIT)
-- [ ] Publish to GitHub
-- [ ] OPTIONAL: publish to PyPI so anyone can `pip install coding-coach`
-- [ ] Commit: "docs: README, CI, and v1.0 release"
+**A. Package rename `src` → `coding_coach` (mechanical — do FIRST, isolated commit)**
+- [x] `git mv src coding_coach`
+- [x] Repo-wide replace in every `.py` under `coding_coach/` and `tests/`:
+  `from src.` → `from coding_coach.`, `import src.` → `import coding_coach.`, and patch
+  target strings `"src.<mod>..."` → `"coding_coach.<mod>..."` (the autouse mocks in
+  `tests/test_orchestrator.py` and `patch(...)` targets in the engine/tracker tests).
+- [x] `pyproject.toml`: entry point → `coding_coach.coach.cli:main`; replace the manual
+  `packages = [...]` with `[tool.setuptools.packages.find] include = ["coding_coach*"]`;
+  add `[tool.setuptools.package-data] coding_coach = ["problems/*.json"]` so the bank
+  ships in the wheel.
+- [x] Confirm `bank.py` loads `problems.json` package-relative
+  (`Path(__file__).parent / "problems.json"`) — it already did.
+- [x] Update `src.`-references in `CLAUDE.md`.
+- [x] Gate: `pip install -e .`, `pytest` fully green, no stray `src.` references.
+
+**B. Close the two real test gaps**
+- [x] `tests/test_cli.py` (Click `CliRunner`): `--version`/`--help`; `start` missing-key
+  guard exits 1; `start` unknown-topic `ValueError` path; `topics`/`history`
+  (empty + seeded)/`report`. SDK + tracker mocked; the interactive watcher loop is out
+  of scope (already covered by orchestrator tests).
+- [x] `tests/test_reporter.py`: empty-state messages; `_mastery_bar` color thresholds +
+  fill width; complexity column only when present; weakness Tip panel — asserted against
+  a recording `rich.Console`.
+
+**C. Shared fixtures**
+- [x] `tests/conftest.py` — session-autouse fixture injecting a dummy `ANTHROPIC_API_KEY`
+  so the SDK-backed engines construct without a real key (CI runs keyless). The
+  missing-key tests still `delenv` per-test, overriding it.
+
+**D. pyproject metadata + version alignment**
+- [x] Version unified to `1.0.0` (pyproject + `cli.py VERSION`); `requires-python>=3.11`;
+  added `readme`, `license`, `authors`, `keywords`, `classifiers`, `[project.urls]`;
+  added `pytest-cov` to the `dev` extra; added `[tool.ruff]` (`line-length=100`,
+  `target-version="py311"`). One-time `ruff format` normalization applied repo-wide.
+
+**E. LICENSE + build sanity**
+- [x] `LICENSE` (MIT, 2026).
+- [x] `python -m build` + `twine check dist/*` PASS; clean-venv `pip install` of the
+  wheel → `coding-coach --version` and `coding-coach topics` work (proves
+  `problems.json` shipped in the wheel).
+
+**F. GitHub Actions CI** (`.github/workflows/ci.yml`)
+- [x] `push` + `pull_request`; matrix py3.11/3.12; `ruff check` + `ruff format --check` +
+  `pytest --cov`. No `ANTHROPIC_API_KEY` secret needed (SDK mocked, conftest dummy key).
+  Second `build` job runs `python -m build` + `twine check` on push.
+
+**G. README.md**
+- [x] Pitch + badges; install (`pip install coding-coach` / editable dev); quick start
+  with the magic-comment table; "How it works" (watcher → orchestrator state machine →
+  sub-agents → COACH.md); architecture + **token-efficiency** design notes; commands;
+  contributing (add-problem skill + reference-solution requirement). No GIF.
+
+**H. Ship**
+- [ ] Create the GitHub repo, push, confirm CI green, tag `v1.0.0`.
+- [ ] OPTIONAL/MANUAL: `twine upload dist/*` to publish on PyPI (needs a PyPI token).
 
 ### Milestone
-✅ GitHub repo is live with a polished README, passing CI, and demo GIF.
+✅ 297 tests pass at 91% coverage; `ruff` clean; `python -m build` + `twine check` pass
+and the wheel installs and runs in a clean venv. Remaining to "live": create the GitHub
+repo + push (CI then runs), and the optional manual PyPI upload.
 
 ---
 
